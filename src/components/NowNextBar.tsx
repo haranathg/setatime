@@ -146,7 +146,7 @@ export default function NowNextBar({ blocks, onJumpToToday }: NowNextBarProps) {
       onClick={onJumpToToday}
       className={`w-full px-4 py-1.5 border-b transition-colors flex items-center gap-3 text-left ${
         isCurrent
-          ? 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-700'
+          ? 'bg-gray-900 border-gray-950 text-white hover:bg-gray-800 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700'
           : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-800 dark:bg-amber-900/40'
       }`}
       title="Tap to open Today"
