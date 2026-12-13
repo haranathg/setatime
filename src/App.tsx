@@ -37,7 +37,8 @@ import { useBooks } from './hooks/useBooks';
 import { useActivities } from './hooks/useActivities';
 import { useBlockTemplates } from './hooks/useBlockTemplates';
 import { useDashboard } from './hooks/useDashboard';
-import { useBrainDump } from './hooks/useBrainDump';
+import { useBrainDump, requestDumpSplit } from './hooks/useBrainDump';
+import BrainDumpCard from './components/BrainDumpCard';
 import { useChartNotes } from './hooks/useChartNotes';
 import { useHabits } from './hooks/useHabits';
 import { useInbox } from './hooks/useInbox';
@@ -167,6 +168,7 @@ function AppMain({
     schedulingTask,
     extracting,
     extractTasks,
+    addDumpTasks,
     addManualTask,
     removeScheduledTask,
     startScheduling,
@@ -903,6 +905,13 @@ function AppMain({
         />
       ) : activeView === 'today' ? (
         <TodayView
+          brainDumpCard={
+            <BrainDumpCard
+              onSplit={requestDumpSplit}
+              onKeep={(items) => addDumpTasks(items).length}
+              onOpenHold={() => setActiveView('inbox')}
+            />
+          }
           todaysBlocks={getBlocksForDateWithSpirals(new Date())}
           onToggleSubTask={toggleSubTask}
           onToggleSubStep={toggleSubStep}

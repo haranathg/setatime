@@ -121,6 +121,32 @@ the board is the plan.
 with a next action already written down is one you can start without
 deciding anything first — that's the entire reason the field exists.
 
+## Brain dump — when your head is full
+
+Second card on Today. Say everything that's on your mind, in any order, for
+as long as you need — then **Sort into tasks**. The AI splits the ramble into
+separate tasks and files each one: school, clinical, research, work, admin,
+health, personal, or other.
+
+Nothing is kept until you've looked. You get the list grouped by category;
+fix a wording, move one to a different category, delete what's not a task,
+then **Keep**. They land in the Hold, tagged, ready for Triage or a block.
+
+**Talking.** In Chrome or Safari there is a **Talk** button; it keeps
+listening through pauses until you press Stop, because thinking out loud has
+gaps. Firefox has no built-in speech recognition, so there it's the text box
+with your own dictation: hold the Wispr Flow key, or tap the keyboard mic on
+your phone. Either way the words go into the same box.
+
+**Your words are safe.** The draft is saved as you go, survives a reload,
+and is only cleared once the tasks are kept. If sorting fails it says why —
+a dropped connection, the sync key not connected, the AI declining — and
+leaves the text where it was.
+
+A dump with nothing actionable in it ("I'm just tired today") comes back
+empty, and that's a fine outcome. Not everything in your head is a task;
+getting it out is the point.
+
 ## Deciding, instead of hoping
 
 A block on the grid says when you intend to do something. It says nothing

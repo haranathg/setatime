@@ -115,6 +115,8 @@ interface TodayViewProps {
   onGoSort: () => void;          // → Compass
   onGoBreathe: () => void;       // → Grounding
   // The Activate now menu's stored shape, and the way into editing it.
+  /** The brain dump card, built by the caller, which owns the Hold. */
+  brainDumpCard?: React.ReactNode;
   activateOrder: ActivateKey[];
   /** Yesterday's blocks still to be answered for, and tomorrow's to decide on. */
   reviewQueue?: TaskBlock[];
@@ -257,6 +259,7 @@ export default function TodayView({
   trustLine = null,
   onReviewBlock,
   onLockBlock,
+  brainDumpCard = null,
   activateOrder,
   isActivateTucked,
   onArrangeActivate,
@@ -523,6 +526,7 @@ export default function TodayView({
           )}
         </section>
       ) : null,
+    brainDump: brainDumpCard,
     projectsDue: (
       <>
       <ProjectsDueStrip projects={projects} onOpenProjects={onOpenProjects} />

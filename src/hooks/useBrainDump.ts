@@ -3,8 +3,54 @@ import { v4 as uuidv4 } from 'uuid';
 import type { BrainDumpTask } from '../types';
 import { getSecretKey, getAuthHashAsync, syncLoad, syncSave } from '../services/syncService';
 import { loadState, saveState } from '../utils/storage';
+import { isDumpCategory } from '../utils/brainDumpCategories';
+import type { DumpCandidate } from '../utils/brainDumpCategories';
 
 const AI_API_URL = import.meta.env.VITE_AI_API_URL || '/api/ai-breakdown';
+
+/**
+ * Ask the AI to split a dump into tasks, without keeping any of them.
+ *
+ * Throws with the server's own reason. The old caller threw a bare "AI
+ * service unavailable" that nothing caught, so when the model behind it was
+ * retired the button spun and then did nothing, for months, with no clue
+ * as to why.
+ */
+export async function requestDumpSplit(text: string): Promise<DumpCandidate[]> {
+  const authHash = await getAuthHashAsync();
+  let response: Response;
+  try {
+    response = await fetch(AI_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'brain-dump-extract', text, authHash }),
+    });
+  } catch {
+    throw new Error('Could not reach the AI service. Check your connection; your text is kept.');
+  }
+
+  let data: { tasks?: unknown; error?: unknown } = {};
+  try {
+    data = await response.json();
+  } catch {
+    // a non-JSON error page; fall through to the status
+  }
+  if (!response.ok) {
+    const reason = typeof data.error === 'string' && data.error ? data.error : `AI service error (${response.status})`;
+    throw new Error(reason);
+  }
+
+  const raw = Array.isArray(data.tasks) ? data.tasks : [];
+  return raw
+    .map((t) => {
+      const item = t as { label?: unknown; category?: unknown };
+      return {
+        label: typeof item.label === 'string' ? item.label.trim() : '',
+        category: isDumpCategory(item.category) ? item.category : 'other',
+      } as DumpCandidate;
+    })
+    .filter((t) => t.label);
+}
 
 export function useBrainDump() {
   const [unscheduledTasks, setUnscheduledTasks] = useState<BrainDumpTask[]>([]);
@@ -61,30 +107,36 @@ export function useBrainDump() {
     }
   }, [unscheduledTasks, loaded]);
 
+  // Split a dump and keep everything at once — the Calendar drawer's flow.
+  // Errors propagate with the server's reason so the caller can show it.
   const extractTasks = useCallback(async (text: string): Promise<BrainDumpTask[]> => {
     setExtracting(true);
     try {
-      const authHash = await getAuthHashAsync();
-      const response = await fetch(AI_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'brain-dump-extract', text, authHash }),
-      });
-
-      if (!response.ok) throw new Error('AI service unavailable');
-      const data = await response.json();
-
-      const tasks: BrainDumpTask[] = data.tasks.map((t: { label: string }) => ({
+      const candidates = await requestDumpSplit(text);
+      const stamp = new Date().toISOString();
+      const tasks: BrainDumpTask[] = candidates.map((c) => ({
         id: uuidv4(),
-        label: t.label,
-        extractedAt: new Date().toISOString(),
+        label: c.label,
+        extractedAt: stamp,
+        tags: [c.category],
       }));
-
       setUnscheduledTasks((prev) => [...prev, ...tasks]);
       return tasks;
     } finally {
       setExtracting(false);
     }
+  }, []);
+
+  // Keep tasks the person has already reviewed. The category becomes a tag,
+  // which the Hold and Triage already know how to filter by.
+  const addDumpTasks = useCallback((items: DumpCandidate[]): BrainDumpTask[] => {
+    const stamp = new Date().toISOString();
+    const tasks: BrainDumpTask[] = items
+      .map((c) => ({ ...c, label: c.label.trim() }))
+      .filter((c) => c.label)
+      .map((c) => ({ id: uuidv4(), label: c.label, extractedAt: stamp, tags: [c.category] }));
+    if (tasks.length) setUnscheduledTasks((prev) => [...prev, ...tasks]);
+    return tasks;
   }, []);
 
   const addManualTask = useCallback((label: string, projectId?: string): string => {
@@ -144,6 +196,7 @@ export function useBrainDump() {
     schedulingTask,
     extracting,
     extractTasks,
+    addDumpTasks,
     addManualTask,
     removeScheduledTask,
     startScheduling,

@@ -823,6 +823,7 @@ export interface MindMapsState {
 
 export type TodaySectionKey =
   | 'activate'      // Activate now — the strategy menu
+  | 'brainDump'     // Say everything on your mind; get filed tasks back
   | 'garden'        // Garden — positive-action log (year-of-health)
   | 'planDay'       // Turn the review queue into today's blocks
   | 'projectsDue'   // Coming due / stalled projects
@@ -840,7 +841,7 @@ export type TodaySectionKey =
 
 /** Render order out of the box — the layout as it shipped. */
 export const DEFAULT_TODAY_ORDER: TodaySectionKey[] = [
-  'activate', 'garden', 'planDay', 'projectsDue', 'block', 'plan', 'commit', 'weekBoard',
+  'activate', 'brainDump', 'garden', 'planDay', 'projectsDue', 'block', 'plan', 'commit', 'weekBoard',
   'northStars', 'stateLog', 'basics', 'predictions', 'agedDump', 'pins',
   'upNext',
 ];

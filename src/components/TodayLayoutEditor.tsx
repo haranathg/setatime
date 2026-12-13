@@ -6,6 +6,7 @@ import LayoutEditor, { type LayoutItemMeta } from './LayoutEditor';
 
 const SECTION_META: Record<TodaySectionKey, LayoutItemMeta> = {
   activate:    { label: 'Activate now',   hint: 'The strategy menu and your reminder line' },
+  brainDump:   { label: 'Brain dump',     hint: 'Say everything on your mind; get it back as filed tasks' },
   garden:      { label: 'Garden',         hint: 'Log a positive action and watch it grow' },
   planDay:     { label: 'Plan the day',   hint: "Turn what's due into blocks on the calendar" },
   projectsDue: { label: 'Coming due',     hint: 'Projects due within a week, or stalled' },

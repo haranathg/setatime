@@ -25,6 +25,104 @@ async function getAnthropicApiKey() {
   return null;
 }
 
+
+// ---------------------------------------------------------------------------
+// One request shape for the modes below.
+//
+// Three modes here all named `claude-sonnet-4-20250514`, which was retired on
+// 15 June 2026; from then on every brain-dump extraction, habit activation and
+// task breakdown failed, and the browser showed nothing because the caller had
+// no error path. They also read `data.content[0].text`, which current models
+// break by putting a thinking block first. Routing them through one function
+// means the next retirement is a one-line change rather than another quiet
+// outage.
+
+const MODEL = 'claude-opus-5-5';
+
+// Categories a brain-dump task can be filed under. Kept in step with
+// DUMP_CATEGORIES in src/utils/brainDumpCategories.ts; a test checks the two
+// lists match, since this file cannot import from the frontend.
+const DUMP_CATEGORIES = ['school', 'clinical', 'research', 'work', 'admin', 'health', 'personal', 'other'];
+
+// A spoken dump of ten minutes is roughly nine thousand characters. Anything
+// far beyond that is a paste of something else, and still costs money.
+const MAX_DUMP_CHARS = 20000;
+
+/**
+ * Ask for JSON matching `schema` and return the parsed value.
+ *
+ * - Structured outputs constrain the reply to the schema, so there is no
+ *   regex fishing for a JSON array inside prose.
+ * - Thinking is always on for this model and arrives as a leading block, so
+ *   the text block is found by type, never by position.
+ * - `stop_reason` is checked before `content` is touched. A safety classifier
+ *   can decline with HTTP 200 and an empty content array, and a medical
+ *   student's notes ("review the toxicology lecture") are exactly the kind of
+ *   adjacent text that can trip one. The server-side fallback reruns a
+ *   declined request on a model that accepts it, inside the same call.
+ * - Every failure returns the real reason. "AI service error" on its own is
+ *   what made a retired model look like a flaky network for six months.
+ */
+async function askForJson(apiKey, { prompt, schema, maxTokens, effort = 'medium' }) {
+  let response;
+  try {
+    response = await fetch(ANTHROPIC_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-beta': 'server-side-fallback-2026-07-01',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: maxTokens,
+        fallbacks: 'default',
+        output_config: { effort, format: { type: 'json_schema', schema } },
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+  } catch (err) {
+    console.error('Could not reach the Anthropic API:', err.name);
+    return { ok: false, status: 502, error: 'Could not reach the AI service.' };
+  }
+
+  if (!response.ok) {
+    const detail = await response.text();
+    console.error('Anthropic API error:', response.status, detail.slice(0, 1000));
+    return { ok: false, status: 502, error: `AI service error (${response.status}): ${detail.slice(0, 500)}` };
+  }
+
+  const data = await response.json();
+
+  if (data.stop_reason === 'refusal') {
+    // Branch on stop_reason; stop_details is informational and may be null.
+    const category = data.stop_details?.category;
+    console.error('AI declined the request:', category ?? 'no category');
+    return {
+      ok: false,
+      status: 422,
+      error: `The AI declined this one${category ? ` (${category})` : ''}. Try rewording, or add the tasks by hand.`,
+    };
+  }
+  if (data.stop_reason === 'max_tokens') {
+    return { ok: false, status: 502, error: 'The AI ran out of room before finishing. Try a shorter dump.' };
+  }
+
+  const textBlock = Array.isArray(data.content) ? data.content.find((b) => b.type === 'text') : null;
+  if (!textBlock || typeof textBlock.text !== 'string' || !textBlock.text) {
+    console.error('AI response had no text block:', JSON.stringify(data).slice(0, 1000));
+    return { ok: false, status: 502, error: 'AI response had no text block' };
+  }
+
+  try {
+    return { ok: true, value: JSON.parse(textBlock.text) };
+  } catch {
+    console.error('Structured output did not parse:', textBlock.text.slice(0, 500));
+    return { ok: false, status: 502, error: `Could not parse AI response: ${textBlock.text.slice(0, 200)}` };
+  }
+}
+
 export const handler = async (event) => {
   const headers = {
     'Content-Type': 'application/json',
@@ -63,61 +161,72 @@ export const handler = async (event) => {
       };
     }
 
-    // Brain dump extraction mode
+    // Brain dump extraction mode: a spoken or typed ramble in, discrete
+    // filed tasks out.
     if (body.mode === 'brain-dump-extract') {
-      const { text } = body;
+      const text = typeof body.text === 'string' ? body.text.trim() : '';
       if (!text) {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'text is required' }) };
       }
+      if (text.length > MAX_DUMP_CHARS) {
+        return {
+          statusCode: 400,
+          headers,
+          body: JSON.stringify({ error: `That is ${text.length} characters; the limit is ${MAX_DUMP_CHARS}. Split it in two.` }),
+        };
+      }
 
-      const response = await fetch(ANTHROPIC_API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 1024,
-          messages: [
-            {
-              role: 'user',
-              content: `You are a task extraction assistant. The user has written a brain dump of things they need to do.
-
-Extract individual, actionable tasks from this text. Each task should be a clear, concise label.
-
-Return ONLY valid JSON in this exact format, no other text:
-[{"label": "task description"}, ...]
-
-Rules:
-- Extract 1-20 tasks
-- Each label should be short (under 60 chars)
-- Ignore filler words and feelings, focus on actionable items
-- If the user mentions specific times, include them in the label
-- Keep the user's intent — don't reinterpret or over-summarize
-
-Brain dump text:
-${text}`,
+      const result = await askForJson(apiKey, {
+        maxTokens: 8000,
+        schema: {
+          type: 'object',
+          properties: {
+            tasks: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  label: { type: 'string' },
+                  category: { type: 'string', enum: DUMP_CATEGORIES },
+                },
+                required: ['label', 'category'],
+                additionalProperties: false,
+              },
             },
-          ],
-        }),
+          },
+          required: ['tasks'],
+          additionalProperties: false,
+        },
+        prompt: `Below is a brain dump from a medical student: everything on their mind, usually dictated, so expect run-on sentences, false starts, repetition and filler. Turn it into a list of the separate things they need or want to do.
+
+For each task:
+- label: a short imperative phrase, under about 60 characters, in their own words where you can. Keep any time or deadline they gave ("by Friday", "tomorrow at 3").
+- category, the closest fit:
+  - school: lectures, exams, studying, assignments, Anki, question banks
+  - clinical: patients, shadowing, clinic, rotations, preceptors
+  - research: papers, data, IRB, lab, mentors on a project
+  - work: a paid job outside school
+  - admin: forms, email, bills, appointments, paperwork, errands
+  - health: exercise, sleep, food, their own doctor or therapy
+  - personal: family, friends, home, hobbies
+  - other: anything that fits none of these
+
+Merge repeats of the same task into one. Split a sentence that holds two tasks into two. Leave out feelings, worries and commentary that are not something to do, but if a worry implies an action ("I keep forgetting to call the pharmacy"), that action is a task. If nothing in it is actionable, return an empty list.
+
+<brain_dump>
+${text}
+</brain_dump>`,
       });
 
-      if (!response.ok) {
-        const err = await response.text();
-        console.error('Anthropic API error:', err);
-        return { statusCode: 502, headers, body: JSON.stringify({ error: 'AI service error' }) };
+      if (!result.ok) {
+        return { statusCode: result.status, headers, body: JSON.stringify({ error: result.error }) };
       }
-
-      const data = await response.json();
-      const content = data.content[0].text;
-      const jsonMatch = content.match(/\[[\s\S]*\]/);
-      if (!jsonMatch) {
-        return { statusCode: 502, headers, body: JSON.stringify({ error: 'Could not parse AI response' }) };
-      }
-
-      const tasks = JSON.parse(jsonMatch[0]);
+      const tasks = (Array.isArray(result.value?.tasks) ? result.value.tasks : [])
+        .map((t) => ({
+          label: typeof t.label === 'string' ? t.label.trim().slice(0, 140) : '',
+          category: DUMP_CATEGORIES.includes(t.category) ? t.category : 'other',
+        }))
+        .filter((t) => t.label);
       return { statusCode: 200, headers, body: JSON.stringify({ tasks }) };
     }
 
@@ -129,27 +238,22 @@ ${text}`,
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'name is required' }) };
       }
 
-      const response = await fetch(ANTHROPIC_API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
+      const result = await askForJson(apiKey, {
+        maxTokens: 4000,
+        schema: {
+          type: 'object',
+          properties: {
+            activationStep: { type: 'string' },
+            microSteps: { type: 'array', items: { type: 'string' } },
+          },
+          required: ['activationStep', 'microSteps'],
+          additionalProperties: false,
         },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 512,
-          messages: [
-            {
-              role: 'user',
-              content: `You design "activation steps" for someone with executive dysfunction. They want the habit: "${name}".${
-                reason ? ` Their reason: "${reason}".` : ''
-              }
+        prompt: `You design "activation steps" for someone with executive dysfunction. They want the habit: "${name}".${
+          reason ? ` Their reason: "${reason}".` : ''
+        }
 
 The goal is behavioral activation: get the body moving with the smallest possible physical action, so momentum — not motivation — does the work. The person is often stuck, ruminating, and cannot decompose tasks in the moment. You decompose for them.
-
-Return ONLY valid JSON in this exact format, no other text:
-{"activationStep": "...", "microSteps": ["...", "..."]}
 
 Rules for activationStep:
 - A single concrete PHYSICAL action, something the body does in under ~60 seconds
@@ -162,31 +266,18 @@ Rules for microSteps:
 - The first should be doable from bed/couch without standing if possible
 - Same imperative, physical, under 8 words, no "and"
 - These are the "I can't even do that" fallbacks`,
-            },
-          ],
-        }),
       });
 
-      if (!response.ok) {
-        const err = await response.text();
-        console.error('Anthropic API error:', err);
-        return { statusCode: 502, headers, body: JSON.stringify({ error: 'AI service error' }) };
+      if (!result.ok) {
+        return { statusCode: result.status, headers, body: JSON.stringify({ error: result.error }) };
       }
-
-      const data = await response.json();
-      const content = data.content[0].text;
-      const jsonMatch = content.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        return { statusCode: 502, headers, body: JSON.stringify({ error: 'Could not parse AI response' }) };
-      }
-
-      const parsed = JSON.parse(jsonMatch[0]);
+      const parsed = result.value || {};
       return {
         statusCode: 200,
         headers,
         body: JSON.stringify({
-          activationStep: parsed.activationStep || '',
-          microSteps: Array.isArray(parsed.microSteps) ? parsed.microSteps : [],
+          activationStep: typeof parsed.activationStep === 'string' ? parsed.activationStep : '',
+          microSteps: Array.isArray(parsed.microSteps) ? parsed.microSteps.filter((m) => typeof m === 'string') : [],
         }),
       };
     }
@@ -451,60 +542,41 @@ For "sub", reuse one of their existing sub-categories when it fits; otherwise na
       };
     }
 
-    const response = await fetch(ANTHROPIC_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
+    const result = await askForJson(apiKey, {
+      maxTokens: 4000,
+      // Structured outputs need an object at the root, so the list is wrapped.
+      schema: {
+        type: 'object',
+        properties: {
+          subTasks: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: { time: { type: 'string' }, label: { type: 'string' } },
+              required: ['time', 'label'],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ['subTasks'],
+        additionalProperties: false,
       },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1024,
-        messages: [
-          {
-            role: 'user',
-            content: `You are a task planning assistant. The user wants to accomplish: "${mainTask}" at ${mainTime}.
+      prompt: `You are a task planning assistant. The user wants to accomplish: "${mainTask}" at ${mainTime}.
 
 Break this down into realistic prerequisite steps with specific times. Each step should have a realistic duration.
 
-Return ONLY valid JSON in this exact format, no other text:
-[{"time": "HH:MM", "label": "step description"}, ...]
-
 Rules:
-- All times must be before ${mainTime} in 24-hour format
+- Each time is "HH:MM" in 24-hour format, before ${mainTime}
 - Keep to 3-7 steps
 - Be realistic about how long each step takes
 - Steps should be in chronological order`,
-          },
-        ],
-      }),
     });
 
-    if (!response.ok) {
-      const err = await response.text();
-      console.error('Anthropic API error:', err);
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({ error: 'AI service error' }),
-      };
+    if (!result.ok) {
+      return { statusCode: result.status, headers, body: JSON.stringify({ error: result.error }) };
     }
-
-    const data = await response.json();
-    const content = data.content[0].text;
-
-    // Parse JSON from the response
-    const jsonMatch = content.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) {
-      return {
-        statusCode: 502,
-        headers,
-        body: JSON.stringify({ error: 'Could not parse AI response' }),
-      };
-    }
-
-    const subTasks = JSON.parse(jsonMatch[0]);
+    const subTasks = (Array.isArray(result.value?.subTasks) ? result.value.subTasks : [])
+      .filter((t) => typeof t.time === 'string' && /^\d{2}:\d{2}$/.test(t.time) && typeof t.label === 'string');
 
     return {
       statusCode: 200,
@@ -512,7 +584,7 @@ Rules:
       body: JSON.stringify({ subTasks }),
     };
   } catch (error) {
-    console.error('Lambda error:', error);
+    console.error('Lambda error:', error && error.name ? error.name : 'unknown');
     return {
       statusCode: 500,
       headers,
