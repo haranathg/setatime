@@ -44,10 +44,18 @@ export default function BrainDumpSidebar({
 
   const { isListening, isSupported, toggle: toggleVoice } = useVoiceDictation(handleTranscript);
 
+  // A failure used to throw out of here uncaught: the button spun and then
+  // nothing happened. Now the reason is shown and the text is kept.
+  const [extractError, setExtractError] = useState<string | null>(null);
   const handleExtract = async () => {
     if (!dumpText.trim()) return;
-    await onExtractTasks(dumpText.trim());
-    setDumpText('');
+    setExtractError(null);
+    try {
+      await onExtractTasks(dumpText.trim());
+      setDumpText('');
+    } catch (e) {
+      setExtractError(e instanceof Error ? e.message : 'Could not sort that. Your text is kept.');
+    }
   };
 
   const handleQuickAdd = () => {
@@ -165,6 +173,11 @@ export default function BrainDumpSidebar({
                 </>
               )}
             </button>
+            {extractError && (
+              <p role="alert" className="mt-2 text-[11px] text-rose-600 dark:text-rose-400 leading-snug">
+                {extractError}
+              </p>
+            )}
           </div>
 
           {/* Quick add */}
