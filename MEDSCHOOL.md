@@ -644,14 +644,14 @@ a lecture or filling in details after one.
 
 ### Rearranging it
 
-Tap **⇅ arrange** in the Activate now header. Same controls as Arrange
+Tap **Arrange** in the Activate now header. Same controls as Arrange
 Today, because it is the same editor:
 
 - **↑ ↓** move a strategy one place.
 - **📌** sends it straight to the top — worth it when the thing you
   reach for most is sitting sixth.
 - **Shown / Tucked** decides whether it is on the menu by default or
-  behind "+ more strategies". Tucking is not hiding: one tap still
+  behind "More strategies". Tucking is not hiding: one tap still
   reveals everything.
 - **Reset menu** puts it back to how it shipped.
 
@@ -662,7 +662,7 @@ Two things worth knowing. **Surprise me** only picks from strategies
 still on the menu, so tucking something does not stop it being offered
 at random — tucked ones are still in the pool, because the whole point
 of the die is to reach past your habits. And if you un-tuck everything,
-the "+ more strategies" line disappears rather than offering to show you
+the "More strategies" line disappears rather than offering to show you
 nothing.
 
 Worth doing once, early in a term: put the two or three you actually use

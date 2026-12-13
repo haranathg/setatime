@@ -108,17 +108,17 @@ export default function BrainDumpCard({
   const keepable = items.filter((i) => i.label.trim()).length;
 
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl px-4 py-3">
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl px-5 py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Brain dump</h3>
+        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Brain dump</h3>
         {phase === 'compose' && text && (
-          <span className="text-[10px] text-gray-400 dark:text-gray-500">draft kept</span>
+          <span className="text-xs text-gray-400 dark:text-gray-500">draft kept</span>
         )}
       </div>
 
       {(phase === 'compose' || phase === 'sorting') && (
         <>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
+          <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
             Say or type everything on your mind, in any order. It gets split
             into separate tasks and filed — you check them before they're kept.
           </p>
@@ -130,7 +130,7 @@ export default function BrainDumpCard({
             disabled={phase === 'sorting'}
             aria-label="Brain dump"
             placeholder="I need to email Dr Patel about shadowing by Friday, review the cardio lecture before the quiz, call the pharmacy…"
-            className="mt-2 w-full resize-y px-3 py-2 text-[13px] leading-relaxed rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 disabled:opacity-60"
+            className="mt-2 w-full resize-y px-3 py-2 text-[13px] leading-relaxed rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-accent-500 dark:focus:ring-accent-400 disabled:opacity-60"
           />
 
           {interim && (
@@ -140,7 +140,7 @@ export default function BrainDumpCard({
           )}
 
           {(error || micError) && (
-            <p role="alert" className="mt-1.5 text-[11px] text-rose-600 dark:text-rose-400 leading-snug">
+            <p role="alert" className="mt-1.5 text-[13px] text-rose-600 dark:text-rose-400 leading-snug">
               {error || micError}
             </p>
           )}
@@ -155,7 +155,7 @@ export default function BrainDumpCard({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold rounded-lg border transition-colors disabled:opacity-40 ${
                   isListening
                     ? 'border-rose-400 text-rose-700 bg-rose-50 dark:border-rose-600 dark:text-rose-300 dark:bg-rose-950/50'
-                    : 'border-gray-200 text-gray-700 bg-white hover:border-indigo-400 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-900 dark:hover:border-indigo-500'
+                    : 'border-gray-200 text-gray-700 bg-white hover:border-accent-400 dark:border-gray-700 dark:text-gray-200 dark:bg-gray-900 dark:hover:border-accent-500'
                 }`}
               >
                 <span
@@ -165,7 +165,7 @@ export default function BrainDumpCard({
                 {isListening ? 'Stop' : 'Talk'}
               </button>
             ) : (
-              <span className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+              <span className="text-[13px] text-gray-500 dark:text-gray-400 leading-snug">
                 No built-in mic in this browser — hold your Wispr Flow key, or
                 tap your keyboard's mic, with the box selected.
               </span>
@@ -175,7 +175,7 @@ export default function BrainDumpCard({
               type="button"
               onClick={sort}
               disabled={!text.trim() || phase === 'sorting'}
-              className="ml-auto px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="ml-auto px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-accent-600 text-white hover:bg-accent-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               {phase === 'sorting' ? 'Sorting…' : 'Sort into tasks'}
             </button>
@@ -191,7 +191,7 @@ export default function BrainDumpCard({
               brain dump. Your words are still there if you want to add more.
             </p>
           ) : (
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+            <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-snug">
               {items.length} task{items.length === 1 ? '' : 's'}. Fix anything
               that's off — the wording, the category — or remove it.
             </p>
@@ -200,7 +200,7 @@ export default function BrainDumpCard({
           <div className="mt-2 space-y-3">
             {grouped.map(({ cat, rows }) => (
               <div key={cat}>
-                <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${CATEGORY_CHIP[cat]}`}>
+                <span className={`inline-block px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${CATEGORY_CHIP[cat]}`}>
                   {CATEGORY_LABEL[cat]}
                 </span>
                 <ul className="mt-1 space-y-1">
@@ -216,7 +216,7 @@ export default function BrainDumpCard({
                         value={item.category}
                         onChange={(e) => edit(index, { category: e.target.value as DumpCategory })}
                         aria-label="Category"
-                        className="shrink-0 px-1.5 py-1 text-[11px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200"
+                        className="shrink-0 px-1.5 py-1 text-[13px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200"
                       >
                         {DUMP_CATEGORIES.map((c) => (
                           <option key={c} value={c}>
@@ -243,7 +243,7 @@ export default function BrainDumpCard({
             <button
               type="button"
               onClick={() => setPhase('compose')}
-              className="px-2.5 py-1.5 text-[12px] font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-400 dark:hover:border-indigo-500"
+              className="px-2.5 py-1.5 text-[12px] font-semibold rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-accent-400 dark:hover:border-accent-500"
             >
               Back to the text
             </button>
@@ -251,7 +251,7 @@ export default function BrainDumpCard({
               type="button"
               onClick={keep}
               disabled={keepable === 0}
-              className="ml-auto px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="ml-auto px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-accent-600 text-white hover:bg-accent-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               {`Keep ${keepable} task${keepable === 1 ? '' : 's'}`}
             </button>
@@ -268,7 +268,7 @@ export default function BrainDumpCard({
             <button
               type="button"
               onClick={onOpenHold}
-              className="text-[11px] uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-[13px] uppercase tracking-wider font-bold text-accent-600 dark:text-accent-400 hover:underline"
             >
               Open the Hold
             </button>
@@ -276,7 +276,7 @@ export default function BrainDumpCard({
           <button
             type="button"
             onClick={() => setPhase('compose')}
-            className="ml-auto text-[11px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+            className="ml-auto text-[13px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 hover:text-accent-600 dark:hover:text-accent-400"
           >
             Dump more
           </button>

@@ -1,6 +1,26 @@
 @import "tailwindcss";
 @import "@fontsource/inter";
 
+/* The app's one accent.
+   A named token so a screen says "accent" and the hue is decided here, once.
+   Today uses it; the rest of the app still names indigo directly and moves
+   over screen by screen. The ramp is emerald shifted a step darker from 500
+   up, because emerald-600 on white is 3.8:1 — too faint for the small text
+   and white-on-fill buttons an accent has to carry. accent-600 is 5.5:1. */
+@theme {
+  --color-accent-50: #ecfdf5;
+  --color-accent-100: #d1fae5;
+  --color-accent-200: #a7f3d0;
+  --color-accent-300: #6ee7b7;
+  --color-accent-400: #34d399;
+  --color-accent-500: #059669;
+  --color-accent-600: #047857;
+  --color-accent-700: #065f46;
+  --color-accent-800: #064e3b;
+  --color-accent-900: #053d2f;
+  --color-accent-950: #022c22;
+}
+
 /* Tell the browser we support both themes so it can style native form
    controls (date/time pickers, scrollbars, etc.) appropriately. */
 html {

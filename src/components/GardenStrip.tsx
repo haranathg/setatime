@@ -59,13 +59,13 @@ export default function GardenStrip({
         <div className="flex items-center gap-2">
           <span className="text-base" aria-hidden>🌱</span>
           <h2 className="text-sm font-semibold text-green-900 dark:text-green-200">Garden</h2>
-          <span className="text-[10px] font-medium uppercase tracking-wide text-green-700 dark:text-green-400">
+          <span className="text-xs font-medium uppercase tracking-wide text-green-700 dark:text-green-400">
             {streak} day{streak === 1 ? '' : 's'} · {yearTotal} this year
           </span>
         </div>
         <button
           onClick={onOpenGarden}
-          className="text-[11px] font-semibold text-green-700 dark:text-green-400 hover:underline"
+          className="text-[13px] font-semibold text-green-700 dark:text-green-400 hover:underline"
         >
           Open ›
         </button>
@@ -111,7 +111,7 @@ export default function GardenStrip({
               <span className="flex-1 min-w-0 text-gray-800 dark:text-gray-100 truncate">{e.text}</span>
               {e.category && (
                 <span
-                  className="text-[10px] font-medium px-1.5 py-0.5 rounded-full text-white flex-shrink-0"
+                  className="text-xs font-medium px-1.5 py-0.5 rounded-full text-white flex-shrink-0"
                   style={{ backgroundColor: colorForCategory(e.category.primary) }}
                   title={e.category.sub ? `${e.category.primary} · ${e.category.sub}` : e.category.primary}
                 >
@@ -119,18 +119,18 @@ export default function GardenStrip({
                 </span>
               )}
               {!e.category && !e.categorizationFailed && (
-                <span className="text-[10px] text-gray-400 dark:text-gray-500 flex-shrink-0 animate-pulse">…</span>
+                <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0 animate-pulse">…</span>
               )}
               {e.categorizationFailed && (
                 <span
-                  className="text-[10px] text-amber-600 dark:text-amber-400 flex-shrink-0"
+                  className="text-xs text-amber-600 dark:text-amber-400 flex-shrink-0"
                   title={e.categorizationError || 'Categorize failed'}
                 >!</span>
               )}
             </li>
           ))}
           {hiddenCount > 0 && (
-            <li className="text-[11px] text-gray-500 dark:text-gray-400 pl-16">
+            <li className="text-[13px] text-gray-500 dark:text-gray-400 pl-16">
               +{hiddenCount} more today
             </li>
           )}
@@ -144,7 +144,7 @@ export default function GardenStrip({
             {topCategories.map((c) => (
               <span
                 key={c.primary}
-                className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full text-white"
+                className="inline-flex items-center gap-1 text-[13px] font-medium px-2 py-0.5 rounded-full text-white"
                 style={{ backgroundColor: colorForCategory(c.primary) }}
               >
                 <span>{c.primary}</span>

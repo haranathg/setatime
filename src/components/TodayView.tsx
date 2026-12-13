@@ -25,6 +25,7 @@ import type {
 } from '../types';
 import { effectiveZone, DAILY_PLAN_CAPS } from '../types';
 import { formatTime24to12, formatFullDate } from '../utils/dateHelpers';
+import ActivateIcon from './ActivateIcons';
 import { isCheckedToday } from '../hooks/usePins';
 import type { IndicatorView } from '../hooks/useDashboard';
 import { colorFor } from '../hooks/useNorthStars';
@@ -434,10 +435,10 @@ export default function TodayView({
       />
     ),
     planDay: dueLectureCount > 0 || weeklyStudyMinutes > 0 ? (
-      <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl px-4 py-3 flex items-center gap-3">
+      <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl px-4 py-3 flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Plan the day</h3>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
+          <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Plan the day</h3>
+          <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5">
             {dueLectureCount > 0
               ? `${dueLectureCount} lecture${dueLectureCount === 1 ? '' : 's'} due`
               : 'Nothing due'}
@@ -448,7 +449,7 @@ export default function TodayView({
         </div>
         <button
           onClick={onPlanDay}
-          className="shrink-0 px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors"
+          className="shrink-0 px-3 py-1.5 text-[12px] font-semibold rounded-lg bg-accent-600 text-white hover:bg-accent-700 transition-colors"
         >
           Plan
         </button>
@@ -456,8 +457,8 @@ export default function TodayView({
     ) : null,
     commit:
       reviewQueue.length > 0 || lockableTomorrow.length > 0 ? (
-        <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl px-4 py-3">
-          <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">
+        <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl px-5 py-4">
+          <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             {reviewQueue.length > 0 ? 'Answer for yesterday' : 'Decide on tomorrow'}
           </h3>
 
@@ -470,7 +471,7 @@ export default function TodayView({
                 <li key={b.id} className="flex items-center gap-2">
                   <span className="flex-1 min-w-0 text-[12px] text-gray-700 dark:text-gray-200 truncate">
                     {b.commitment?.locked && (
-                      <span className="text-indigo-600 dark:text-indigo-400 font-bold">● </span>
+                      <span className="text-accent-600 dark:text-accent-400 font-bold">● </span>
                     )}
                     {b.mainTask}
                   </span>
@@ -479,7 +480,7 @@ export default function TodayView({
                       <button
                         key={o}
                         onClick={() => onReviewBlock(b.id, o)}
-                        className="px-1.5 py-0.5 text-[11px] font-semibold rounded-md border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+                        className="px-1.5 py-0.5 text-[13px] font-semibold rounded-md border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-accent-400 hover:text-accent-600 dark:hover:text-accent-400"
                         title={o === 'kept' ? 'Did it' : o === 'partly' ? 'Partly' : 'Did not'}
                       >
                         {o === 'kept' ? '✓' : o === 'partly' ? '~' : '✕'}
@@ -494,7 +495,7 @@ export default function TodayView({
           {/* The deciding half. */}
           {lockableTomorrow.length > 0 && onLockBlock && (
             <div className={reviewQueue.length > 0 ? 'mt-3 pt-3 border-t border-gray-100 dark:border-gray-800' : 'mt-2'}>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+              <p className="text-[13px] text-gray-500 dark:text-gray-400 leading-snug">
                 {lockedTomorrowCount > 0
                   ? `${lockedTomorrowCount} locked for tomorrow.`
                   : 'Nothing locked for tomorrow yet.'}{' '}
@@ -508,7 +509,7 @@ export default function TodayView({
                     </span>
                     <button
                       onClick={() => onLockBlock(b)}
-                      className="shrink-0 px-2 py-0.5 text-[11px] font-semibold rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400"
+                      className="shrink-0 px-2 py-0.5 text-[13px] font-semibold rounded-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-accent-400 hover:text-accent-600 dark:hover:text-accent-400"
                     >
                       Lock
                     </button>
@@ -520,7 +521,7 @@ export default function TodayView({
 
           {/* Only shown once it is built on enough answers to mean something. */}
           {trustLine && (
-            <p className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800 text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+            <p className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800 text-[13px] text-gray-500 dark:text-gray-400 leading-snug">
               {trustLine}
             </p>
           )}
@@ -536,8 +537,8 @@ export default function TodayView({
 <>
       {/* All-day banner — reserved-day events surface here as compact chips */}
               {allDayToday.length > 0 && (
-                <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl px-4 py-3">
-                  <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-2">
+                <div className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl px-4 py-3">
+                  <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-2">
                     All-day today
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -577,7 +578,7 @@ export default function TodayView({
                   emphasize
                 />
               ) : (
-                <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 text-center">
+                <div className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl p-5 text-center">
                   <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">You're done for the day ✓</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">No upcoming blocks left.</p>
                 </div>
@@ -732,7 +733,7 @@ export default function TodayView({
           <button
             key="__more"
             onClick={() => setShowMoreToday((v) => !v)}
-            className="w-full text-[11px] font-semibold text-gray-500 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 py-1.5 border-t border-dashed border-gray-200 dark:border-gray-800"
+            className="w-full text-[13px] font-semibold text-gray-500 dark:text-gray-400 hover:text-accent-700 dark:hover:text-accent-300 py-1.5 border-t border-dashed border-gray-200 dark:border-gray-800"
           >
             {showMoreToday
               ? '− hide more on today'
@@ -749,7 +750,7 @@ export default function TodayView({
   if (states.length === 0) {
     return (
       <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950">
-        <div className="max-w-2xl mx-auto px-4 py-8 space-y-4">
+        <div className="max-w-2xl mx-auto px-4 py-8 space-y-5">
           <Header today={today} doneSubTasks={0} totalSubTasks={0} onArrange={onOpenCustomise} />
           {renderOrdered()}
 
@@ -758,7 +759,7 @@ export default function TodayView({
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 mb-4">Add a block in the calendar to start tracking your progress here.</p>
             <button
               onClick={onSwitchToCalendar}
-              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+              className="px-4 py-2 text-sm font-semibold text-white bg-accent-600 hover:bg-accent-700 rounded-lg transition-colors"
             >
               Open Calendar
             </button>
@@ -771,7 +772,7 @@ export default function TodayView({
 
   return (
     <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950">
-      <div className="max-w-2xl mx-auto px-4 py-5 space-y-4">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
         <Header today={today} doneSubTasks={doneSubTasks} totalSubTasks={totalSubTasks} onArrange={onOpenCustomise} />
 
         {renderOrdered()}
@@ -804,27 +805,27 @@ function Header({ today, doneSubTasks, totalSubTasks, onArrange }: { today: Date
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">Today</h1>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-tight text-gray-900 dark:text-gray-100">Today</h1>
         <div className="flex items-baseline gap-3">
           {totalSubTasks > 0 && (
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+            <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
               {doneSubTasks}/{totalSubTasks} done · {pct}%
             </span>
           )}
           <button
             onClick={onArrange}
             title="Reorder and pin what's on Today"
-            className="text-[11px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 shrink-0"
+            className="text-[13px] font-medium text-gray-500 dark:text-gray-400 hover:text-accent-600 dark:hover:text-accent-400 shrink-0"
           >
             Arrange
           </button>
         </div>
       </div>
-      <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{formatFullDate(today)}</p>
+      <p className="text-[15px] text-gray-500 dark:text-gray-400 mt-0.5">{formatFullDate(today)}</p>
       {totalSubTasks > 0 && (
         <div className="mt-3 h-1.5 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
           <div
-            className="h-full bg-indigo-500 transition-all duration-300"
+            className="h-full bg-accent-500 transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -838,7 +839,7 @@ function Header({ today, doneSubTasks, totalSubTasks, onArrange }: { today: Date
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <h2 className="text-[11px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500 px-1">{title}</h2>
+      <h2 className="text-[13px] uppercase tracking-wider font-semibold text-gray-400 dark:text-gray-500 px-1">{title}</h2>
       {children}
     </div>
   );
@@ -873,9 +874,9 @@ function BlockCard({
 
   const containerClass =
     variant === 'now'
-      ? 'bg-white dark:bg-gray-900 border-2 border-indigo-500 ring-4 ring-indigo-100 dark:ring-indigo-950/60 shadow-lg'
+      ? 'bg-white dark:bg-gray-900 border-2 border-accent-500 ring-4 ring-accent-100 dark:ring-accent-950/60 shadow-lg'
       : emphasize
-      ? 'bg-white dark:bg-gray-900 border-2 border-dashed border-indigo-300 dark:border-indigo-700 shadow-sm'
+      ? 'bg-white dark:bg-gray-900 ring-1 ring-accent-200 dark:ring-accent-800 shadow-sm'
       : variant === 'past'
       ? 'bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 opacity-70'
       : 'bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm';
@@ -885,29 +886,29 @@ function BlockCard({
   return (
     <div className={`rounded-2xl overflow-hidden transition-all ${containerClass}`}>
       {/* Header row */}
-      <div className={`px-4 pt-4 pb-3 ${variant === 'now' || emphasize ? 'bg-indigo-50/40 dark:bg-indigo-950/30' : ''}`}>
+      <div className={`px-4 pt-4 pb-3 ${variant === 'now' || emphasize ? 'bg-accent-50/40 dark:bg-accent-950/30' : ''}`}>
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           {variant === 'now' && (
-            <span className="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold text-white bg-indigo-600 rounded-full flex items-center gap-1">
+            <span className="px-2 py-0.5 text-xs uppercase tracking-wider font-bold text-white bg-accent-600 rounded-full flex items-center gap-1">
               <span className="w-1.5 h-1.5 bg-white dark:bg-gray-900 rounded-full animate-pulse" /> Now
             </span>
           )}
           {variant === 'past' && (
-            <span className="px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 bg-gray-200 dark:bg-gray-800 rounded-full">
+            <span className="px-2 py-0.5 text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 bg-gray-200 dark:bg-gray-800 rounded-full">
               Earlier
             </span>
           )}
           {emphasize && (
-            <span className="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/40 rounded-full">
+            <span className="px-2 py-0.5 text-xs uppercase tracking-wider font-bold text-accent-700 dark:text-accent-300 bg-accent-100 dark:bg-accent-900/40 rounded-full">
               Up next
             </span>
           )}
-          <span className={`text-xs font-mono ${variant === 'now' || emphasize ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-500 dark:text-gray-400'}`}>
+          <span className={`text-xs tabular-nums ${variant === 'now' || emphasize ? 'text-accent-700 dark:text-accent-300' : 'text-gray-500 dark:text-gray-400'}`}>
             {formatTime24to12(block.mainTime)}
             {relativeLabel ? ` · ${relativeLabel}` : ''}
           </span>
           {total > 0 && (
-            <span className="ml-auto text-xs text-gray-500 dark:text-gray-400 font-mono tabular-nums">
+            <span className="ml-auto text-xs text-gray-500 dark:text-gray-400 tabular-nums">
               {doneCount}/{total}
             </span>
           )}
@@ -916,9 +917,9 @@ function BlockCard({
           {block.mainTask}
         </h3>
         {total > 0 && (
-          <div className={`mt-3 h-1.5 rounded-full overflow-hidden ${variant === 'now' ? 'bg-indigo-100 dark:bg-indigo-900/40' : 'bg-gray-100 dark:bg-gray-800'}`}>
+          <div className={`mt-3 h-1.5 rounded-full overflow-hidden ${variant === 'now' ? 'bg-accent-100 dark:bg-accent-900/40' : 'bg-gray-100 dark:bg-gray-800'}`}>
             <div
-              className={`h-full transition-all duration-300 ${variant === 'now' ? 'bg-indigo-600' : variant === 'past' ? 'bg-gray-400' : 'bg-indigo-400'}`}
+              className={`h-full transition-all duration-300 ${variant === 'now' ? 'bg-accent-600' : variant === 'past' ? 'bg-gray-400' : 'bg-accent-400'}`}
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -977,13 +978,13 @@ function SubTaskCheckRow({
       <button
         onClick={onToggle}
         className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left transition-colors ${
-          isNext ? 'bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-800 dark:bg-amber-900/40' : 'hover:bg-gray-50 dark:hover:bg-gray-800 dark:bg-gray-950'
+          isNext ? 'bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-800' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
         }`}
       >
         <span
           className={`flex-shrink-0 w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-colors ${
             done
-              ? 'bg-indigo-600 border-indigo-600'
+              ? 'bg-accent-600 border-accent-600'
               : isNext
               ? 'border-amber-500 bg-white dark:bg-gray-900'
               : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'
@@ -995,8 +996,8 @@ function SubTaskCheckRow({
             </svg>
           )}
         </span>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded font-mono min-w-[60px] text-center tabular-nums ${
-          isNext ? 'bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200' : done ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500' : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
+        <span className={`text-xs font-medium px-2 py-0.5 rounded tabular-nums min-w-[60px] text-center tabular-nums ${
+          isNext ? 'bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200' : done ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500' : 'bg-accent-50 dark:bg-accent-950/40 text-accent-700 dark:text-accent-300'
         }`}>
           {formatTime24to12(subTask.time)}
         </span>
@@ -1006,12 +1007,12 @@ function SubTaskCheckRow({
           {subTask.label}
         </span>
         {hasSteps && (
-          <span className="text-[10px] font-mono tabular-nums text-gray-500 dark:text-gray-400 px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded">
+          <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400 px-1.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded">
             {stepsDone}/{stepsTotal}
           </span>
         )}
         {isNext && !done && (
-          <span className="text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300">Next</span>
+          <span className="text-xs uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300">Next</span>
         )}
       </button>
       {hasSteps && (
@@ -1037,11 +1038,11 @@ function StepRow({
   return (
     <button
       onClick={onToggle}
-      className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-left hover:bg-gray-50 dark:hover:bg-gray-800 dark:bg-gray-950 transition-colors"
+      className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
     >
       <span
         className={`flex-shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${
-          step.done ? 'bg-indigo-500 border-indigo-500' : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'
+          step.done ? 'bg-accent-500 border-accent-500' : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'
         }`}
       >
         {step.done && (
@@ -1122,7 +1123,7 @@ function PinsStrip({
           <span className="text-base">📌</span>
           <h3 className="text-[13px] font-semibold text-amber-900 dark:text-amber-100">Don't forget</h3>
         </div>
-        <span className="text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300">
+        <span className="text-xs uppercase tracking-wider font-bold text-amber-700 dark:text-amber-300">
           {total === 0 ? 'Pin friction-free todos' : `${doneCount}/${total} today`}
         </span>
       </header>
@@ -1193,7 +1194,7 @@ function PinsStrip({
         </button>
       </div>
       {pins.length === 0 && (
-        <div className="px-4 pb-3 text-[11px] text-amber-700 dark:text-amber-300 leading-snug">
+        <div className="px-4 pb-3 text-[13px] text-amber-700 dark:text-amber-300 leading-snug">
           Friction-free todos that just need to be in sight: vitamins, refills, the email you keep forgetting. Resets every morning so you see them again.
         </div>
       )}
@@ -1213,30 +1214,30 @@ function OverduePredictionsStrip({
 }) {
   if (overdue.length === 0) return null;
   return (
-    <section className="bg-white dark:bg-gray-900 border-2 border-indigo-300 dark:border-indigo-700 rounded-2xl shadow-sm overflow-hidden">
-      <header className="px-4 py-2 bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-800 flex items-center justify-between">
+    <section className="bg-white dark:bg-gray-900 border-2 border-accent-300 dark:border-accent-700 rounded-2xl shadow-sm overflow-hidden">
+      <header className="px-4 py-2 bg-accent-50 dark:bg-accent-950/40 border-b border-accent-200 dark:border-accent-800 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-base">🔍</span>
-          <h3 className="text-[13px] font-semibold text-indigo-900 dark:text-indigo-100">Close the loop</h3>
+          <h3 className="text-[13px] font-semibold text-accent-900 dark:text-accent-100">Close the loop</h3>
         </div>
-        <span className="text-[10px] uppercase tracking-wider font-bold text-indigo-700 dark:text-indigo-300">
+        <span className="text-xs uppercase tracking-wider font-bold text-accent-700 dark:text-accent-300">
           {overdue.length} prediction{overdue.length === 1 ? '' : 's'} ready to reflect on
         </span>
       </header>
-      <ul className="divide-y divide-indigo-50">
+      <ul className="divide-y divide-accent-50">
         {overdue.slice(0, 5).map((e) => (
           <li key={e.id}>
             <button
               onClick={() => onReflect(e.id)}
-              className="w-full text-left px-3 py-2 hover:bg-indigo-50/60 transition-colors flex items-center gap-3"
+              className="w-full text-left px-3 py-2 hover:bg-accent-50/60 transition-colors flex items-center gap-3"
             >
               <span className="flex-1 min-w-0">
                 <span className="block text-sm text-gray-900 dark:text-gray-100 truncate">{e.prediction}</span>
-                <span className="block text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
+                <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                   Predicted {formatRelativeDays(e.createdAt)} · {e.confidence}% confidence
                 </span>
               </span>
-              <span className="flex-shrink-0 text-[10px] uppercase tracking-wider font-bold text-indigo-700 dark:text-indigo-300">
+              <span className="flex-shrink-0 text-xs uppercase tracking-wider font-bold text-accent-700 dark:text-accent-300">
                 Reflect ›
               </span>
             </button>
@@ -1298,10 +1299,10 @@ function SpiralEditor({
   const daysOfWeek = ind.daysOfWeek ?? [];
   const scheduleOn = !!ind.schedule;
   return (
-    <div className="mt-2 ml-10 pl-3 border-l-2 border-indigo-100 dark:border-indigo-900 space-y-3">
+    <div className="mt-2 ml-10 pl-3 border-l-2 border-accent-100 dark:border-accent-900 space-y-3">
       {/* Cadence */}
       <div>
-        <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
+        <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
           Cadence
         </div>
         <div className="flex gap-1.5 flex-wrap">
@@ -1311,8 +1312,8 @@ function SpiralEditor({
               onClick={() => onSetCadence(ind.id, c, c === 'specific' ? daysOfWeek : undefined)}
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg border ${
                 cad === c
-                  ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-700 dark:text-indigo-300'
-                  : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-indigo-200 dark:border-indigo-800'
+                  ? 'bg-accent-50 dark:bg-accent-950/40 border-accent-400 text-accent-700 dark:text-accent-300'
+                  : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-accent-200 dark:border-accent-800'
               }`}
             >
               {c === 'daily' ? 'Every day' : c === 'weekdays' ? 'Weekdays' : 'Pick days'}
@@ -1334,8 +1335,8 @@ function SpiralEditor({
                   }}
                   className={`w-7 h-7 text-xs font-bold rounded-full transition-colors ${
                     active
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-800 hover:border-indigo-300 dark:hover:border-indigo-700 dark:border-indigo-700'
+                      ? 'bg-accent-600 text-white'
+                      : 'bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-800 hover:border-accent-300 dark:hover:border-accent-700'
                   }`}
                   title={['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i]}
                 >
@@ -1350,7 +1351,7 @@ function SpiralEditor({
       {/* Schedule */}
       <div>
         <div className="flex items-center justify-between mb-1">
-          <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
+          <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
             Schedule on the calendar
           </div>
           <button
@@ -1361,7 +1362,7 @@ function SpiralEditor({
             }
             className={`w-10 h-5 rounded-full border-2 transition-colors flex items-center ${
               scheduleOn
-                ? 'bg-indigo-600 border-indigo-600 justify-end'
+                ? 'bg-accent-600 border-accent-600 justify-end'
                 : 'bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-700 justify-start'
             }`}
             title={scheduleOn ? 'Disable schedule' : 'Schedule on calendar'}
@@ -1371,7 +1372,7 @@ function SpiralEditor({
         </div>
         {scheduleOn && ind.schedule && (
           <div className="flex items-center gap-2">
-            <label className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+            <label className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
               At
               <input
                 type="time"
@@ -1382,10 +1383,10 @@ function SpiralEditor({
                     durationMinutes: ind.schedule!.durationMinutes ?? 30,
                   })
                 }
-                className="px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg tabular-nums focus:outline-none focus:ring-1 focus:ring-accent-500"
               />
             </label>
-            <label className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+            <label className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
               For
               <input
                 type="number"
@@ -1399,14 +1400,14 @@ function SpiralEditor({
                     durationMinutes: Math.max(5, Number(e.target.value) || 30),
                   })
                 }
-                className="w-16 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-16 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg tabular-nums focus:outline-none focus:ring-1 focus:ring-accent-500"
               />
               min
             </label>
           </div>
         )}
         {scheduleOn && (
-          <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1.5">
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-1.5">
             Auto-renders as a virtual block on every active day. Tap the block in the
             calendar to log, skip, or open these settings.
           </p>
@@ -1415,14 +1416,14 @@ function SpiralEditor({
 
       {/* Pause */}
       <div>
-        <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
+        <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
           Pause
         </div>
         <div className="flex gap-1.5 flex-wrap">
           {paused ? (
             <button
               onClick={() => onSetPause(ind.id, null)}
-              className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-800 dark:bg-amber-900/40"
+              className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-800"
             >
               Resume
             </button>
@@ -1434,7 +1435,7 @@ function SpiralEditor({
                   d.setDate(d.getDate() + 7);
                   onSetPause(ind.id, d.toISOString());
                 }}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-amber-300 dark:hover:border-amber-700 dark:border-amber-700"
+                className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-amber-300 dark:hover:border-amber-700"
               >
                 For a week
               </button>
@@ -1444,13 +1445,13 @@ function SpiralEditor({
                   d.setMonth(d.getMonth() + 1);
                   onSetPause(ind.id, d.toISOString());
                 }}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-amber-300 dark:hover:border-amber-700 dark:border-amber-700"
+                className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-amber-300 dark:hover:border-amber-700"
               >
                 For a month
               </button>
               <button
                 onClick={() => onSetPause(ind.id, undefined)}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-amber-300 dark:hover:border-amber-700 dark:border-amber-700"
+                className="px-2.5 py-1 text-xs font-semibold rounded-lg border bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-amber-300 dark:hover:border-amber-700"
               >
                 Indefinitely
               </button>
@@ -1462,7 +1463,7 @@ function SpiralEditor({
       {/* North Star tags */}
       {activeStars.length > 0 && (
         <div>
-          <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
+          <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
             Feeds North Star
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -1476,7 +1477,7 @@ function SpiralEditor({
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors ${
                     on
                       ? `${c.bg} ${c.text} border-transparent`
-                      : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 dark:border-gray-700'
+                      : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
                   }`}
                 >
                   <span
@@ -1577,17 +1578,17 @@ function BasicsDashboard({
   // Disabled indicators don't appear in `views` — render only the live tiles.
   if (views.length === 0 && !settingsOpen) {
     return (
-      <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl px-4 py-3">
+      <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl px-4 py-3">
         <header className="flex items-center justify-between">
-          <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Upward spirals</h3>
+          <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Upward spirals</h3>
           <button
             onClick={() => setSettingsOpen(true)}
-            className="text-[11px] uppercase tracking-wider text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300"
+            className="text-[13px] uppercase tracking-wider text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
           >
             ⚙ Configure
           </button>
         </header>
-        <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2">
+        <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-2">
           No active indicators. Open settings to turn on hydration, meals, exercise, sleep, etc.
         </p>
       </section>
@@ -1595,12 +1596,12 @@ function BasicsDashboard({
   }
 
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
       <header className="px-4 py-2 bg-gray-50 dark:bg-gray-950 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-        <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Daily basics</h3>
+        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Daily basics</h3>
         <button
           onClick={() => setSettingsOpen(true)}
-          className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300"
+          className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
           title="Manage indicators"
         >
           ⚙
@@ -1694,8 +1695,8 @@ function IndicatorTile({
         title={ind.hint || ind.name}
       >
         <IndicatorIcon indicator={ind} size={30} />
-        <div className="text-[11px] font-semibold tracking-tight leading-tight">{ind.name}</div>
-        <div className="text-[10px] font-mono leading-tight opacity-90">{sub}</div>
+        <div className="text-[13px] font-semibold tracking-tight leading-tight">{ind.name}</div>
+        <div className="text-xs tabular-nums leading-tight opacity-90">{sub}</div>
         {microLine && <div className="text-[9px] opacity-60 leading-tight">{microLine}</div>}
         {taggedStars.length > 0 && (
           <div className="absolute bottom-1 left-1 flex items-center gap-0.5">
@@ -1713,7 +1714,7 @@ function IndicatorTile({
       {todayCount > 0 && (
         <button
           onClick={onUndoLast}
-          className="absolute top-1 left-1 text-[10px] leading-none w-5 h-5 rounded-full bg-white/80 dark:bg-gray-800/80 backdrop-blur ring-1 ring-gray-200 dark:ring-gray-700 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:text-red-400 transition-colors"
+          className="absolute top-1 left-1 text-xs leading-none w-5 h-5 rounded-full bg-white/80 dark:bg-gray-800/80 backdrop-blur ring-1 ring-gray-200 dark:ring-gray-700 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:text-red-400 transition-colors"
           title="Undo last log"
         >
           ↩
@@ -1722,7 +1723,7 @@ function IndicatorTile({
       {showEscalation && (
         <button
           onClick={onPushToDump}
-          className="absolute top-1 right-1 text-[10px] uppercase tracking-wider font-bold leading-none px-1.5 py-1 rounded-md bg-white dark:bg-gray-900 ring-1 ring-current shadow-sm hover:bg-red-500 hover:text-white hover:ring-red-500 transition-colors"
+          className="absolute top-1 right-1 text-xs uppercase tracking-wider font-bold leading-none px-1.5 py-1 rounded-md bg-white dark:bg-gray-900 ring-1 ring-current shadow-sm hover:bg-red-500 hover:text-white hover:ring-red-500 transition-colors"
           title="Push as an urgent task to the Hold"
         >
           ↗
@@ -1795,7 +1796,7 @@ function IndicatorSettingsModal({
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Daily basics</h3>
           <button
             onClick={onClose}
-            className="text-xl leading-none text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300"
+            className="text-xl leading-none text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
           >
             &times;
           </button>
@@ -1823,12 +1824,12 @@ function IndicatorSettingsModal({
                           </span>
                         )}
                         {ind.schedule && (
-                          <span className="text-[9px] uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 rounded px-1.5 py-0.5">
+                          <span className="text-[9px] uppercase tracking-wider font-semibold text-accent-600 dark:text-accent-400 bg-accent-50 dark:bg-accent-950/40 rounded px-1.5 py-0.5">
                             {ind.schedule.time}
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                      <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
                         {cadenceLabel(ind)}
                         {ind.hint ? ` · ${ind.hint}` : ''}
                       </div>
@@ -1837,7 +1838,7 @@ function IndicatorSettingsModal({
                       onClick={() => onToggle(ind.id)}
                       className={`w-10 h-6 rounded-full border-2 transition-colors flex items-center ${
                         ind.enabled
-                          ? 'bg-indigo-600 border-indigo-600 justify-end'
+                          ? 'bg-accent-600 border-accent-600 justify-end'
                           : 'bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-700 justify-start'
                       }`}
                       title={ind.enabled ? 'Disable' : 'Enable'}
@@ -1876,7 +1877,7 @@ function IndicatorSettingsModal({
 
           {showAdd ? (
             <div className="border-t border-gray-100 dark:border-gray-800 pt-3 space-y-2">
-              <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
+              <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
                 Add custom indicator
               </div>
               <div className="flex gap-2">
@@ -1885,14 +1886,14 @@ function IndicatorSettingsModal({
                   value={icon}
                   onChange={(e) => setIcon(e.target.value.slice(0, 4))}
                   placeholder="🔆"
-                  className="w-14 px-2 py-2 text-center text-xl border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-14 px-2 py-2 text-center text-xl border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent-500"
                 />
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Name (e.g. Sunlight)"
-                  className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent-500"
                 />
               </div>
               <div className="flex gap-2">
@@ -1900,7 +1901,7 @@ function IndicatorSettingsModal({
                   onClick={() => setMode('daily')}
                   className={`flex-1 px-3 py-1.5 text-xs font-semibold rounded-lg border ${
                     mode === 'daily'
-                      ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-700 dark:text-indigo-300'
+                      ? 'bg-accent-50 dark:bg-accent-950/40 border-accent-400 text-accent-700 dark:text-accent-300'
                       : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300'
                   }`}
                 >
@@ -1910,7 +1911,7 @@ function IndicatorSettingsModal({
                   onClick={() => setMode('counter')}
                   className={`flex-1 px-3 py-1.5 text-xs font-semibold rounded-lg border ${
                     mode === 'counter'
-                      ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-indigo-700 dark:text-indigo-300'
+                      ? 'bg-accent-50 dark:bg-accent-950/40 border-accent-400 text-accent-700 dark:text-accent-300'
                       : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300'
                   }`}
                 >
@@ -1919,7 +1920,7 @@ function IndicatorSettingsModal({
               </div>
               {mode === 'daily' ? (
                 <div className="grid grid-cols-2 gap-2">
-                  <label className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  <label className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Amber after (hour)
                     <input
                       type="number"
@@ -1927,10 +1928,10 @@ function IndicatorSettingsModal({
                       max={24}
                       value={warnH}
                       onChange={(e) => setWarnH(Number(e.target.value))}
-                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent-500"
                     />
                   </label>
-                  <label className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  <label className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Red after (hour)
                     <input
                       type="number"
@@ -1938,13 +1939,13 @@ function IndicatorSettingsModal({
                       max={26}
                       value={urgentH}
                       onChange={(e) => setUrgentH(Number(e.target.value))}
-                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent-500"
                     />
                   </label>
                 </div>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
-                  <label className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  <label className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Target/day
                     <input
                       type="number"
@@ -1952,10 +1953,10 @@ function IndicatorSettingsModal({
                       max={50}
                       value={target}
                       onChange={(e) => setTarget(Number(e.target.value))}
-                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent-500"
                     />
                   </label>
-                  <label className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  <label className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Amber (min)
                     <input
                       type="number"
@@ -1963,10 +1964,10 @@ function IndicatorSettingsModal({
                       max={1440}
                       value={warnM}
                       onChange={(e) => setWarnM(Number(e.target.value))}
-                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent-500"
                     />
                   </label>
-                  <label className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  <label className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Red (min)
                     <input
                       type="number"
@@ -1974,7 +1975,7 @@ function IndicatorSettingsModal({
                       max={1440}
                       value={urgentM}
                       onChange={(e) => setUrgentM(Number(e.target.value))}
-                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full mt-1 px-2 py-1 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent-500"
                     />
                   </label>
                 </div>
@@ -1983,13 +1984,13 @@ function IndicatorSettingsModal({
                 <button
                   onClick={submit}
                   disabled={!name.trim()}
-                  className="flex-1 px-3 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-200 dark:bg-gray-800 disabled:cursor-not-allowed rounded-lg transition-colors"
+                  className="flex-1 px-3 py-2 text-sm font-semibold text-white bg-accent-600 hover:bg-accent-700 disabled:bg-gray-200 dark:bg-gray-800 disabled:cursor-not-allowed rounded-lg transition-colors"
                 >
                   Add indicator
                 </button>
                 <button
                   onClick={() => setShowAdd(false)}
-                  className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 dark:text-gray-300"
+                  className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
                 >
                   Cancel
                 </button>
@@ -1998,7 +1999,7 @@ function IndicatorSettingsModal({
           ) : (
             <button
               onClick={() => setShowAdd(true)}
-              className="w-full px-3 py-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 dark:text-indigo-300 border-2 border-dashed border-indigo-200 dark:border-indigo-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-lg transition-colors"
+              className="w-full px-3 py-2 text-sm font-semibold text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 border-2 border-dashed border-accent-200 dark:border-accent-800 hover:border-accent-400 dark:hover:border-accent-600 rounded-lg transition-colors"
             >
               + Add custom indicator
             </button>
@@ -2022,56 +2023,18 @@ function IndicatorSettingsModal({
 
 const ACTIVATE_OPTIONS: {
   key: ActivateKey;
-  emoji: string;
   label: string;
   sub: string;
-  tone: string;  // classes for the tile
 }[] = [
-  {
-    key: 'stuck', emoji: '🌱', label: 'Stuck?',
-    sub: 'start ridiculously small · uses your BA reminder',
-    tone: 'bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-800 dark:bg-emerald-900/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100',
-  },
-  {
-    key: 'start', emoji: '🚀', label: 'Start a session',
-    sub: 'Underway · 15 min · one thing',
-    tone: 'bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-800 dark:bg-indigo-900/40 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-100',
-  },
-  {
-    key: 'knockOne', emoji: '🎯', label: 'Knock one out',
-    sub: '2 min · picks a small one from your hold',
-    tone: 'bg-teal-50 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-800 dark:bg-teal-900/40 border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-100',
-  },
-  {
-    key: 'triage', emoji: '🎴', label: 'Triage the dump',
-    sub: 'one card at a time · Do now / Pin / Someday / Drop',
-    tone: 'bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-800 dark:bg-amber-900/40 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-100',
-  },
-  {
-    key: 'reflect', emoji: '🩺', label: 'Weekly reflection',
-    sub: 'SOAP chart note · Subjective / Objective / Assessment / Plan',
-    tone: 'bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-800 dark:bg-rose-900/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100',
-  },
-  {
-    key: 'predict', emoji: '🔮', label: 'Make a prediction',
-    sub: 'small bet · prove yourself right · Lab',
-    tone: 'bg-violet-50 dark:bg-violet-950/40 hover:bg-violet-100 dark:hover:bg-violet-800 dark:bg-violet-900/40 border-violet-200 dark:border-violet-800 text-violet-900 dark:text-violet-100',
-  },
-  {
-    key: 'maps', emoji: '🌳', label: 'Map a lecture',
-    sub: 'build the tree · fill in today\'s details · Maps',
-    tone: 'bg-lime-50 dark:bg-lime-950/40 hover:bg-lime-100 dark:hover:bg-lime-800 dark:bg-lime-900/40 border-lime-200 dark:border-lime-800 text-lime-900 dark:text-lime-100',
-  },
-  {
-    key: 'sort', emoji: '🧭', label: 'Sort what\'s on my mind',
-    sub: 'Circle of Control · Compass',
-    tone: 'bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-800 dark:bg-sky-900/40 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-100',
-  },
-  {
-    key: 'breathe', emoji: '🌊', label: 'Breathe',
-    sub: '4-4-4-4 box breathing · Grounding',
-    tone: 'bg-slate-100 dark:bg-slate-900/40 hover:bg-slate-200 dark:hover:bg-slate-700 dark:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100',
-  },
+  { key: 'stuck', label: 'Stuck?', sub: 'Start ridiculously small · uses your BA reminder' },
+  { key: 'start', label: 'Start a session', sub: 'Underway · 15 min · one thing' },
+  { key: 'knockOne', label: 'Knock one out', sub: '2 min · picks a small one from your hold' },
+  { key: 'triage', label: 'Triage the dump', sub: 'One card at a time · Do now / Pin / Someday / Drop' },
+  { key: 'reflect', label: 'Weekly reflection', sub: 'SOAP chart note · Subjective / Objective / Assessment / Plan' },
+  { key: 'predict', label: 'Make a prediction', sub: 'Small bet · prove yourself right · Lab' },
+  { key: 'maps', label: 'Map a lecture', sub: "Build the tree · fill in today's details · Maps" },
+  { key: 'sort', label: "Sort what's on my mind", sub: 'Circle of Control · Compass' },
+  { key: 'breathe', label: 'Breathe', sub: '4-4-4-4 box breathing · Grounding' },
 ];
 
 function ActivateNowStrip({
@@ -2135,77 +2098,97 @@ function ActivateNowStrip({
     handlers[pick.key]();
   };
 
+  // The first strategy in the user's own order is the one offered loudest.
+  // One filled row, the rest quiet: six equally bright cards gave the eye
+  // nowhere to land on exactly the day it most needs somewhere to land.
+  const [primary, ...rest] = visibleOptions;
+  const badgeFor = (key: ActivateKey) =>
+    (key === 'triage' || key === 'knockOne') && activeDumpCount > 0 ? activeDumpCount : null;
+
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
-      <header className="px-4 py-2 border-b border-gray-100 dark:border-gray-800 flex items-baseline justify-between">
-        <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Activate now</h3>
-        <div className="flex items-baseline gap-3">
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
+      <div className="px-5 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Activate now</h3>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={surpriseMe}
+              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[13px] font-medium text-gray-500 dark:text-gray-400 hover:text-accent-700 dark:hover:text-accent-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+              title="Random pick — when you can't choose"
+            >
+              <ActivateIcon name="shuffle" size={15} />
+              Surprise me
+            </button>
+            <button
+              onClick={onArrange}
+              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[13px] font-medium text-gray-500 dark:text-gray-400 hover:text-accent-700 dark:hover:text-accent-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+              title="Reorder these strategies, or tuck ones you don't use"
+            >
+              <ActivateIcon name="sliders" size={15} />
+              Arrange
+            </button>
+          </div>
+        </div>
+
+        {/* Mantra — always visible, so the principle you forget shows up
+            every time you open the app. Tap to jump into Stuck (where it's
+            editable). */}
+        <button
+          onClick={onStuck}
+          className="mt-1 block w-full text-left text-[15px] leading-relaxed text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+          title="Edit on the Stuck screen"
+        >
+          {mantra}
+        </button>
+      </div>
+
+      {primary && (
+        <div className="px-3 pt-3">
           <button
-            onClick={surpriseMe}
-            className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 dark:text-indigo-200"
-            title="Random pick — when you can't choose"
+            onClick={handlers[primary.key]}
+            className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left bg-accent-600 hover:bg-accent-700 text-white transition-colors"
           >
-            🎲 surprise me
-          </button>
-          <button
-            onClick={onArrange}
-            className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400"
-            title="Reorder these strategies, or tuck ones you don't use"
-          >
-            ⇅ arrange
+            <ActivateIcon name={primary.key} size={24} className="shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="text-[15px] font-semibold tracking-tight">{primary.label}</div>
+              <div className="text-[13px] text-white/90 mt-0.5">{primary.sub}</div>
+            </div>
+            {badgeFor(primary.key) !== null && (
+              <span className="text-xs font-semibold bg-white/20 rounded-full px-2 py-0.5 tabular-nums" title={`${activeDumpCount} in your hold`}>
+                {activeDumpCount}
+              </span>
+            )}
+            <ActivateIcon name="chevron" size={18} className="shrink-0 text-white/80" />
           </button>
         </div>
-      </header>
+      )}
 
-      {/* Mantra — always visible, so the principle you forget shows up
-          every time you open the app. Tap to jump into Stuck (where it's
-          editable). */}
-      <button
-        onClick={onStuck}
-        className="w-full text-left px-4 py-3 border-b border-gray-100 dark:border-gray-800 bg-emerald-50/50 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 dark:bg-emerald-950/40 transition-colors"
-        title="Edit on the Stuck screen"
-      >
-        <div className="flex items-start gap-2">
-          <span className="text-sm leading-tight pt-0.5">🌱</span>
-          <p className="flex-1 text-[13px] leading-relaxed text-emerald-900 dark:text-emerald-100 font-medium">
-            {mantra}
-          </p>
-        </div>
-      </button>
-
-      {/* Stacked action buttons — one strategy per row, large touch targets,
-          scan-in-one-glance labels. */}
-      <ul className="p-3 space-y-2">
-        {visibleOptions.map((opt) => {
-          // Show a count badge on the Triage tile so the size of the pile
-          // is visible. Same for Knock one out — if the dump is empty,
-          // the button still works (falls back to freeform) but the
-          // badge tells you there's nothing aged to auto-pick.
-          const showDumpBadge = opt.key === 'triage' || opt.key === 'knockOne';
-          return (
-            <li key={opt.key}>
-              <button
-                onClick={handlers[opt.key]}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors text-left ${opt.tone}`}
-              >
-                <span className="text-2xl leading-none">{opt.emoji}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-bold tracking-tight">{opt.label}</div>
-                  <div className="text-[11px] opacity-80 mt-0.5">{opt.sub}</div>
-                </div>
-                {showDumpBadge && activeDumpCount > 0 && (
-                  <span
-                    className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 bg-white/70 dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 rounded-full px-1.5 py-0.5 tabular-nums"
-                    title={`${activeDumpCount} in your hold`}
-                  >
-                    {activeDumpCount}
-                  </span>
-                )}
-                <span className="text-gray-400 dark:text-gray-500 text-lg">→</span>
-              </button>
-            </li>
-          );
-        })}
+      <ul className="px-3 pt-1.5 pb-2">
+        {rest.map((opt) => (
+          <li key={opt.key}>
+            <button
+              onClick={handlers[opt.key]}
+              className="group w-full flex items-center gap-3 px-2 py-2.5 rounded-xl text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            >
+              <span className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 group-hover:bg-accent-50 dark:group-hover:bg-accent-950 group-hover:text-accent-700 dark:group-hover:text-accent-300 transition-colors">
+                <ActivateIcon name={opt.key} size={19} />
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{opt.label}</div>
+                <div className="text-[13px] leading-snug text-gray-500 dark:text-gray-400 mt-0.5">{opt.sub}</div>
+              </div>
+              {badgeFor(opt.key) !== null && (
+                <span
+                  className="text-xs font-semibold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-full px-2 py-0.5 tabular-nums"
+                  title={`${activeDumpCount} in your hold`}
+                >
+                  {activeDumpCount}
+                </span>
+              )}
+              <ActivateIcon name="chevron" size={16} className="shrink-0 text-gray-300 dark:text-gray-600" />
+            </button>
+          </li>
+        ))}
       </ul>
 
       {/* More strategies toggle. Small, quiet; the whole point is the default
@@ -2214,11 +2197,9 @@ function ActivateNowStrip({
       <div className={`px-3 pb-3 ${tuckedCount === 0 ? 'hidden' : ''}`}>
         <button
           onClick={() => setShowMoreStrategies((v) => !v)}
-          className="w-full text-[11px] font-semibold text-gray-500 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 dark:text-indigo-300 py-1"
+          className="w-full text-[13px] font-medium text-gray-500 dark:text-gray-400 hover:text-accent-700 dark:hover:text-accent-300 py-1"
         >
-          {showMoreStrategies
-            ? '− fewer strategies'
-            : `+ more strategies (${tuckedCount})`}
+          {showMoreStrategies ? 'Fewer strategies' : `More strategies (${tuckedCount})`}
         </button>
       </div>
     </section>
@@ -2313,12 +2294,12 @@ function PlanPhotoStrip({
             />
           </button>
           <figcaption className="flex items-center justify-between mt-1">
-            <span className="text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500">
+            <span className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500">
               Today, in your handwriting
             </span>
             <button
               onClick={() => onRemovePhoto(todayKey)}
-              className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 hover:text-rose-600 dark:hover:text-rose-400"
+              className="text-xs font-semibold text-gray-400 dark:text-gray-500 hover:text-rose-600 dark:hover:text-rose-400"
             >
               remove
             </button>
@@ -2327,20 +2308,20 @@ function PlanPhotoStrip({
       )}
 
       {tomorrowsPhoto && (
-        <div className="mb-2 flex items-center gap-2 rounded-xl border border-dashed border-indigo-200 dark:border-indigo-800 bg-indigo-50/40 dark:bg-indigo-950/30 px-2 py-1.5">
+        <div className="mb-2 flex items-center gap-2 rounded-xl border border-dashed border-accent-200 dark:border-accent-800 bg-accent-50/40 dark:bg-accent-950/30 px-2 py-1.5">
           <button
             onClick={() => setLightbox(tomorrowsPhoto)}
-            className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden border border-indigo-200 dark:border-indigo-800 bg-white"
+            className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden border border-accent-200 dark:border-accent-800 bg-white"
             title="Tap to view tomorrow's plan"
           >
             <img src={tomorrowsPhoto.dataUrl} alt="Tomorrow's handwritten plan" className="w-full h-full object-cover" />
           </button>
-          <span className="flex-1 text-[11px] text-indigo-900 dark:text-indigo-200">
+          <span className="flex-1 text-[13px] text-accent-900 dark:text-accent-200">
             Tomorrow's plan is attached — it appears here in the morning.
           </span>
           <button
             onClick={() => onRemovePhoto(tomorrowKey)}
-            className="text-[10px] font-semibold text-indigo-400 hover:text-rose-600 dark:hover:text-rose-400"
+            className="text-xs font-semibold text-accent-400 hover:text-rose-600 dark:hover:text-rose-400"
           >
             remove
           </button>
@@ -2348,7 +2329,7 @@ function PlanPhotoStrip({
       )}
 
       {error && (
-        <p className="mb-2 text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg px-2 py-1.5">
+        <p className="mb-2 text-[13px] text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg px-2 py-1.5">
           {error}
         </p>
       )}
@@ -2358,7 +2339,7 @@ function PlanPhotoStrip({
           <button
             onClick={() => pick(tomorrowKey)}
             disabled={busy}
-            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg border border-dashed border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-indigo-400 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50"
+            className="flex-1 py-1.5 text-[13px] font-semibold rounded-lg border border-dashed border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-accent-400 dark:hover:border-accent-600 hover:text-accent-700 dark:hover:text-accent-300 disabled:opacity-50"
           >
             {busy ? 'shrinking…' : '📝 attach tomorrow\u2019s handwritten plan'}
           </button>
@@ -2367,7 +2348,7 @@ function PlanPhotoStrip({
           <button
             onClick={() => pick(todayKey)}
             disabled={busy}
-            className={`py-1.5 text-[11px] font-semibold rounded-lg border border-dashed border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-indigo-400 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50 ${
+            className={`py-1.5 text-[13px] font-semibold rounded-lg border border-dashed border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:border-accent-400 dark:hover:border-accent-600 hover:text-accent-700 dark:hover:text-accent-300 disabled:opacity-50 ${
               tomorrowsPhoto ? 'flex-1' : 'px-2'
             }`}
           >
@@ -2377,7 +2358,7 @@ function PlanPhotoStrip({
       </div>
 
       {hasAny && (
-        <p className="mt-1 text-[10px] text-gray-400 dark:text-gray-500 text-center">
+        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500 text-center">
           Photos clear themselves once the day is over.
         </p>
       )}
@@ -2429,24 +2410,28 @@ const PLAN_SIZE_META: Record<DailyPlanSize, {
   glyph: string;
   tone: string;
   headerTone: string;
+  glyphTone: string;
 }> = {
   big: {
     label: 'Big',
     glyph: '★',
-    tone: 'bg-amber-50/40 dark:bg-amber-950/30 border-amber-100 dark:border-amber-900',
-    headerTone: 'text-amber-800 dark:text-amber-200',
+    tone: '',
+    headerTone: 'text-gray-600 dark:text-gray-300',
+    glyphTone: 'text-amber-500',
   },
   medium: {
     label: 'Medium',
     glyph: '●',
-    tone: 'bg-indigo-50/40 dark:bg-indigo-950/30 border-indigo-100 dark:border-indigo-900',
-    headerTone: 'text-indigo-800 dark:text-indigo-200',
+    tone: '',
+    headerTone: 'text-gray-600 dark:text-gray-300',
+    glyphTone: 'text-gray-600 dark:text-gray-300',
   },
   small: {
     label: 'Small',
     glyph: '●',
-    tone: 'bg-teal-50/40 dark:bg-teal-950/30 border-teal-100 dark:border-teal-900',
-    headerTone: 'text-teal-800 dark:text-teal-200',
+    tone: '',
+    headerTone: 'text-gray-600 dark:text-gray-300',
+    glyphTone: 'text-gray-400 dark:text-gray-500',
   },
 };
 
@@ -2507,10 +2492,10 @@ function TodaysPlanStrip({
   const isEmpty = totalHave === 0;
 
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
-      <header className="px-4 py-2 border-b border-gray-100 dark:border-gray-800 flex items-baseline justify-between">
-        <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Today's plan</h3>
-        <span className="text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 tabular-nums">
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
+      <header className="px-5 pt-4 pb-1 flex items-baseline justify-between">
+        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Today's plan</h3>
+        <span className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 tabular-nums">
           {isEmpty
             ? `1 · 3 · 5`
             : `${totalDone} / ${totalHave} done · ${totalHave}/${totalCap}`}
@@ -2523,7 +2508,7 @@ function TodaysPlanStrip({
             Pick <strong>1 big</strong>, <strong>3 medium</strong>, and <strong>5 small</strong> things
             you'll actually do today.
           </p>
-          <p className="text-[11px] text-gray-400 dark:text-gray-500">
+          <p className="text-[13px] text-gray-400 dark:text-gray-500">
             No scheduling. State-based. Completing anything counts.
           </p>
         </div>
@@ -2540,7 +2525,7 @@ function TodaysPlanStrip({
         onClearPhotoError={onClearPhotoError}
       />
 
-      <div className="p-3 space-y-3">
+      <div className="px-5 pt-2 pb-4 space-y-3">
         <PlanSection
           size="big"
           tasks={bigTasks}
@@ -2634,12 +2619,12 @@ function PlanSection({
 }) {
   const meta = PLAN_SIZE_META[size];
   return (
-    <div className={`rounded-xl border ${meta.tone} px-3 py-2`}>
+    <div className={`${meta.tone} py-1`}>
       <div className="flex items-center justify-between mb-1.5">
-        <div className={`text-[11px] uppercase tracking-wider font-bold ${meta.headerTone} flex items-center gap-1`}>
-          <span>{meta.glyph}</span>
+        <div className={`text-[13px] uppercase tracking-wider font-bold ${meta.headerTone} flex items-center gap-1`}>
+          <span className={meta.glyphTone}>{meta.glyph}</span>
           <span>{meta.label}</span>
-          <span className="opacity-60 tabular-nums font-mono">
+          <span className="opacity-60 tabular-nums">
             {count}/{cap}
           </span>
         </div>
@@ -2668,14 +2653,14 @@ function PlanSection({
         !atCap && (
           <button
             onClick={onOpenAdd}
-            className="mt-1 w-full py-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg hover:border-indigo-400 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-300 dark:text-indigo-300"
+            className="mt-0.5 -ml-2 px-2 py-1.5 text-[13px] font-medium text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-accent-700 dark:hover:text-accent-300"
           >
             + add {meta.label.toLowerCase()}
           </button>
         )
       )}
       {atCap && !isAdding && (
-        <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 text-center">
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 text-center">
           {cap}/{cap} · full · remove one to add
         </p>
       )}
@@ -2721,7 +2706,7 @@ function LinkifiedResource({ text }: { text: string }) {
               href={part}
               target="_blank"
               rel="noreferrer noopener"
-              className="text-indigo-700 dark:text-indigo-300 underline underline-offset-2 hover:text-indigo-900 dark:hover:text-indigo-100 dark:text-indigo-100 break-all"
+              className="text-accent-700 dark:text-accent-300 underline underline-offset-2 hover:text-accent-900 dark:hover:text-accent-100 break-all"
             >
               {part}
             </a>
@@ -2782,7 +2767,7 @@ function PlanRow({
   };
 
   return (
-    <li className="bg-white/80 dark:bg-gray-800/60 rounded-lg border border-gray-100 dark:border-gray-800">
+    <li className="-mx-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/60">
       <div className="group flex items-center gap-2 px-2 py-1.5">
         <button
           onClick={() => onComplete(task.id)}
@@ -2811,7 +2796,7 @@ function PlanRow({
         {/* Chips: help-by + resources count. Always visible when set. */}
         {hasHelp && (
           <span
-            className={`inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border tabular-nums whitespace-nowrap ${
+            className={`inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-full border tabular-nums whitespace-nowrap ${
               helpLate
                 ? 'bg-amber-100 dark:bg-amber-900/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100'
                 : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
@@ -2823,7 +2808,7 @@ function PlanRow({
         )}
         {hasRes && (
           <span
-            className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 tabular-nums whitespace-nowrap"
+            className="inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded-full border bg-accent-50 dark:bg-accent-950/40 border-accent-200 dark:border-accent-800 text-accent-800 dark:text-accent-200 tabular-nums whitespace-nowrap"
             title={`${task.resources!.length} resource${task.resources!.length === 1 ? '' : 's'}`}
           >
             🔗 {task.resources!.length}
@@ -2841,7 +2826,7 @@ function PlanRow({
         {!done && (
           <button
             onClick={() => onStart(task)}
-            className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 dark:text-indigo-200 opacity-0 group-hover:opacity-100 transition-opacity"
+            className="text-xs font-semibold text-accent-600 dark:text-accent-400 hover:text-accent-800 dark:hover:text-accent-200 opacity-0 group-hover:opacity-100 transition-opacity"
             title="Start a session for this"
           >
             → Do
@@ -2849,7 +2834,7 @@ function PlanRow({
         )}
         <button
           onClick={() => setExpanded((v) => !v)}
-          className={`text-[10px] font-semibold transition-opacity ${
+          className={`text-xs font-semibold transition-opacity ${
             expanded || hasHelp || hasRes
               ? 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
               : 'text-gray-400 dark:text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 opacity-0 group-hover:opacity-100'
@@ -2886,19 +2871,19 @@ function PlanRow({
           {/* Edit form */}
           <div className="space-y-2 pt-1">
             <div className="flex items-center gap-2">
-              <label className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 flex-shrink-0">
+              <label className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 flex-shrink-0">
                 🆘 Get help by
               </label>
               <input
                 type="time"
                 value={helpDraft}
                 onChange={(e) => setHelpDraft(e.target.value)}
-                className="px-2 py-1 text-[12px] border border-gray-200 dark:border-gray-800 rounded focus:outline-none focus:ring-2 focus:ring-indigo-400 tabular-nums"
+                className="px-2 py-1 text-[12px] border border-gray-200 dark:border-gray-800 rounded focus:outline-none focus:ring-2 focus:ring-accent-400 tabular-nums"
               />
               {helpDraft && (
                 <button
                   onClick={clearHelp}
-                  className="text-[10px] text-gray-500 dark:text-gray-400 hover:text-red-500 dark:text-red-400"
+                  className="text-xs text-gray-500 dark:text-gray-400 hover:text-red-500 dark:text-red-400"
                   title="Clear"
                 >
                   clear
@@ -2907,7 +2892,7 @@ function PlanRow({
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
+              <label className="block text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
                 🔗 Resources
               </label>
               <textarea
@@ -2915,7 +2900,7 @@ function PlanRow({
                 onChange={(e) => setResDraft(e.target.value)}
                 placeholder="One per line — links, docs, phone numbers, anything you'll need."
                 rows={3}
-                className="w-full px-2 py-1.5 text-[12px] border border-gray-200 dark:border-gray-800 rounded focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none font-mono"
+                className="w-full px-2 py-1.5 text-[12px] border border-gray-200 dark:border-gray-800 rounded focus:outline-none focus:ring-2 focus:ring-accent-400 resize-none tabular-nums"
               />
             </div>
 
@@ -2926,13 +2911,13 @@ function PlanRow({
                   setResDraft((task.resources || []).join('\n'));
                   setExpanded(false);
                 }}
-                className="text-[11px] text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 dark:text-gray-200"
+                className="text-[13px] text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
               >
                 cancel
               </button>
               <button
                 onClick={saveDetails}
-                className="px-2 py-1 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded"
+                className="px-2 py-1 text-[13px] font-semibold text-white bg-accent-600 hover:bg-accent-700 rounded"
               >
                 save
               </button>
@@ -2987,25 +2972,25 @@ function PlanAddForm({
             }
           }}
           placeholder="What is it?"
-          className="flex-1 min-w-0 px-2 py-1.5 text-[13px] border border-gray-200 dark:border-gray-800 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="flex-1 min-w-0 px-2 py-1.5 text-[13px] border border-gray-200 dark:border-gray-800 rounded-md focus:outline-none focus:ring-2 focus:ring-accent-400"
         />
         <button
           onClick={commit}
           disabled={!label.trim()}
-          className="px-2 py-1 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md disabled:opacity-40"
+          className="px-2 py-1 text-[13px] font-semibold text-white bg-accent-600 hover:bg-accent-700 rounded-md disabled:opacity-40"
         >
           Add
         </button>
         <button
           onClick={onCancel}
-          className="px-1.5 py-1 text-[11px] text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 dark:text-gray-200"
+          className="px-1.5 py-1 text-[13px] text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
         >
           ×
         </button>
       </div>
       {suggestions.length > 0 && (
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-0.5">
+          <div className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-0.5">
             {label.trim() ? 'From your hold' : 'Recent in hold'}
           </div>
           <div className="flex flex-wrap gap-1">
@@ -3013,7 +2998,7 @@ function PlanAddForm({
               <button
                 key={t.id}
                 onClick={() => onSubmit(t.label, t.id)}
-                className="px-2 py-0.5 text-[11px] rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/40 max-w-[15rem] truncate"
+                className="px-2 py-0.5 text-[13px] rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-accent-400 dark:hover:border-accent-600 hover:bg-accent-50/40 dark:hover:bg-accent-950/40 max-w-[15rem] truncate"
                 title={t.label}
               >
                 {t.label}
@@ -3068,12 +3053,12 @@ function ProjectsDueStrip({
   if (rows.length === 0) return null;
 
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
-      <header className="px-4 py-2 border-b border-gray-100 dark:border-gray-800 flex items-baseline justify-between">
-        <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Coming due</h3>
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
+      <header className="px-5 pt-4 pb-1 flex items-baseline justify-between">
+        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Coming due</h3>
         <button
           onClick={onOpenProjects}
-          className="text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400"
+          className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-accent-600 dark:hover:text-accent-400"
         >
           All projects →
         </button>
@@ -3088,14 +3073,14 @@ function ProjectsDueStrip({
             {days === null ? (
               <button
                 onClick={onOpenProjects}
-                className="flex-shrink-0 text-[10px] font-semibold text-amber-700 dark:text-amber-400 hover:underline"
+                className="flex-shrink-0 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline"
                 title="Give it a next step, or move it to the backburner"
               >
                 stalled
               </button>
             ) : (
               <span
-                className={`flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
+                className={`flex-shrink-0 text-xs font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
                   days < 0
                     ? 'bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300'
                     : days <= 3
@@ -3237,30 +3222,30 @@ function WeekBoardStrip({
   }, [items, daySections]);
 
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
-      <header className="px-4 py-2 border-b border-gray-100 dark:border-gray-800 flex items-baseline justify-between">
-        <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">This week</h3>
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
+      <header className="px-5 pt-4 pb-1 flex items-baseline justify-between">
+        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">This week</h3>
         <div className="flex items-center gap-2">
           {flashDrop > 0 && (
-            <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 animate-pulse">
+            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 animate-pulse">
               ✓ dropped
             </span>
           )}
           {dropsThisWeek > 0 && (
             <span
-              className="text-[10px] uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-full px-2 py-0.5 tabular-nums"
+              className="text-xs uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-full px-2 py-0.5 tabular-nums"
               title="Intentional drops in the last 7 days — protecting your capacity"
             >
               {dropsThisWeek} dropped
             </span>
           )}
-          <span className="text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 tabular-nums">
+          <span className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 tabular-nums">
             {items.length} in pool
           </span>
         </div>
       </header>
 
-      <div className="p-2 space-y-2">
+      <div className="px-3 pt-1 pb-3 space-y-1.5">
         {/* Unsorted — always visible at the top, becomes the "landing
             pad" for items that need to be filed. */}
         <WeekBoardSection
@@ -3362,17 +3347,17 @@ function WeekBoardSection({
   const headerTone = isUnsorted
     ? 'text-gray-600 dark:text-gray-400'
     : isToday
-    ? 'text-indigo-800 dark:text-indigo-200'
+    ? 'text-accent-800 dark:text-accent-200'
     : 'text-gray-700 dark:text-gray-300';
 
   return (
-    <div className={`rounded-xl border ${isToday ? 'border-indigo-200 dark:border-indigo-800 bg-indigo-50/30 dark:bg-indigo-950/30' : 'border-gray-100 dark:border-gray-800 bg-gray-50/40 dark:bg-gray-800/40'} px-2 py-1.5`}>
+    <div className={`rounded-xl border ${isToday ? 'border-accent-200 dark:border-accent-800 bg-accent-50/30 dark:bg-accent-950/30' : 'border-transparent'} px-2 py-1.5`}>
       <div className="flex items-baseline justify-between mb-1">
-        <div className={`text-[11px] uppercase tracking-wider font-bold ${headerTone} flex items-baseline gap-1.5`}>
+        <div className={`text-[13px] uppercase tracking-wider font-bold ${headerTone} flex items-baseline gap-1.5`}>
           <span>{label}</span>
-          {sub && <span className="text-[10px] font-normal opacity-70 normal-case tracking-normal">{sub}</span>}
+          {sub && <span className="text-xs font-normal opacity-70 normal-case tracking-normal">{sub}</span>}
           {items.length > 0 && (
-            <span className="text-[10px] font-normal opacity-60 tabular-nums font-mono">
+            <span className="text-xs font-normal opacity-60 tabular-nums">
               {items.length}
             </span>
           )}
@@ -3405,7 +3390,7 @@ function WeekBoardSection({
       ) : (
         <button
           onClick={onOpenAdd}
-          className="mt-1 w-full py-1 text-[10px] font-semibold text-gray-400 dark:text-gray-500 hover:text-indigo-700 dark:hover:text-indigo-300 dark:text-indigo-300 border border-dashed border-transparent hover:border-indigo-300 dark:hover:border-indigo-700 dark:border-indigo-700 rounded"
+          className="mt-0.5 px-2 py-1 text-[13px] font-medium text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-accent-700 dark:hover:text-accent-300"
         >
           + add {isUnsorted ? 'to unsorted' : label.toLowerCase()}
         </button>
@@ -3452,18 +3437,18 @@ function WeekBoardAddInput({
             }
           }}
           placeholder={placeholder}
-          className="flex-1 min-w-0 px-2 py-1 text-[12px] border border-gray-200 dark:border-gray-800 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white dark:bg-gray-900"
+          className="flex-1 min-w-0 px-2 py-1 text-[12px] border border-gray-200 dark:border-gray-800 rounded-md focus:outline-none focus:ring-2 focus:ring-accent-400 bg-white dark:bg-gray-900"
         />
         <button
           onClick={commit}
           disabled={!draft.trim()}
-          className="px-2 py-0.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md disabled:opacity-40"
+          className="px-2 py-0.5 text-[13px] font-semibold text-white bg-accent-600 hover:bg-accent-700 rounded-md disabled:opacity-40"
         >
           Add
         </button>
         <button
           onClick={onCancel}
-          className="px-1 py-0.5 text-[11px] text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 dark:text-gray-200"
+          className="px-1 py-0.5 text-[13px] text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
         >
           ×
         </button>
@@ -3474,7 +3459,7 @@ function WeekBoardAddInput({
             <button
               key={t.id}
               onClick={() => onSubmit(t.label)}
-              className="px-2 py-0.5 text-[10px] rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/40 max-w-[15rem] truncate"
+              className="px-2 py-0.5 text-xs rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-accent-400 dark:hover:border-accent-600 hover:bg-accent-50/40 dark:hover:bg-accent-950/40 max-w-[15rem] truncate"
               title={t.label}
             >
               {t.label}
@@ -3510,7 +3495,7 @@ function WeekBoardRow({
   onSetProject: (id: string, projectId: string | undefined) => void;
 }) {
   return (
-    <li className="group flex items-center gap-1 bg-white dark:bg-gray-900 hover:shadow-sm rounded-lg px-2 py-1.5 border border-gray-100 dark:border-gray-800">
+    <li className="group flex items-center gap-1 rounded-lg px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-800/60">
       <span className="flex-1 min-w-[6rem] truncate text-[13px] text-gray-900 dark:text-gray-100" title={item.label}>
         {item.label}
       </span>
@@ -3527,7 +3512,7 @@ function WeekBoardRow({
         onChange={(e) => onSetDay(item.id, e.target.value || undefined)}
         title="Change day"
         aria-label="Change day"
-        className="text-[10px] text-gray-500 dark:text-gray-400 bg-transparent border border-transparent rounded px-1 py-0.5 hover:bg-gray-50 dark:hover:bg-gray-800 dark:bg-gray-950 hover:border-gray-200 dark:border-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 max-w-[5.5rem]"
+        className="text-xs text-gray-500 dark:text-gray-400 bg-transparent border border-transparent rounded px-1 py-0.5 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-200 dark:border-gray-800 focus:outline-none focus:ring-2 focus:ring-accent-400 max-w-[5.5rem]"
       >
         <option value="">Unsorted</option>
         {daySections.map((s) => (
@@ -3539,7 +3524,7 @@ function WeekBoardRow({
       <SizePromoteButton
         glyph="★"
         label="Big"
-        tone="text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/40 dark:bg-amber-950/40"
+        tone="text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/40"
         disabled={capBig}
         title={capBig ? 'Big slot full for today' : 'Promote to today · Big'}
         onClick={() => onPromote(item.id, 'big')}
@@ -3547,7 +3532,7 @@ function WeekBoardRow({
       <SizePromoteButton
         glyph="●"
         label="Medium"
-        tone="text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 dark:bg-indigo-950/40"
+        tone="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
         disabled={capMed}
         title={capMed ? 'Medium slots full for today' : 'Promote to today · Medium'}
         onClick={() => onPromote(item.id, 'medium')}
@@ -3555,14 +3540,14 @@ function WeekBoardRow({
       <SizePromoteButton
         glyph="●"
         label="Small"
-        tone="text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-900/40 dark:bg-teal-950/40"
+        tone="text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
         disabled={capSm}
         title={capSm ? 'Small slots full for today' : 'Promote to today · Small'}
         onClick={() => onPromote(item.id, 'small')}
       />
       <button
         onClick={() => onDrop(item.id)}
-        className="w-6 h-6 flex items-center justify-center rounded text-gray-400 dark:text-gray-500 hover:text-emerald-700 dark:hover:text-emerald-300 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 dark:bg-emerald-950/40 transition-colors"
+        className="w-6 h-6 flex items-center justify-center rounded text-gray-400 dark:text-gray-500 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 transition-colors"
         title="Drop — protect capacity"
         aria-label="Drop"
       >
@@ -3593,7 +3578,7 @@ function SizePromoteButton({
       disabled={disabled}
       title={title}
       aria-label={`Promote to ${label}`}
-      className={`w-6 h-6 flex items-center justify-center rounded text-[11px] font-bold transition-colors ${
+      className={`w-6 h-6 flex items-center justify-center rounded text-[13px] font-bold transition-colors ${
         disabled ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed' : tone
       }`}
     >
@@ -3622,9 +3607,9 @@ function NorthStarsStrip({
     return (
       <button
         onClick={onOpenAll}
-        className="w-full text-left bg-white dark:bg-gray-900 border-2 border-dashed border-gray-200 dark:border-gray-800 hover:border-indigo-300 dark:hover:border-indigo-700 dark:border-indigo-700 rounded-2xl px-4 py-3 transition-colors"
+        className="w-full text-left bg-white dark:bg-gray-900 border-2 border-dashed border-gray-200 dark:border-gray-800 hover:border-accent-300 dark:hover:border-accent-700 rounded-2xl px-4 py-3 transition-colors"
       >
-        <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
+        <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
           North Stars · 0 anchors
         </div>
         <div className="text-sm text-gray-700 dark:text-gray-300 mt-1 leading-snug">
@@ -3634,14 +3619,14 @@ function NorthStarsStrip({
     );
   }
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
-      <header className="px-4 py-2 flex items-center justify-between border-b border-gray-100 dark:border-gray-800">
-        <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
+      <header className="px-5 pt-4 pb-1 flex items-center justify-between">
+        <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400">
           North Stars · steering toward
         </div>
         <button
           onClick={onOpenAll}
-          className="text-[10px] uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 dark:text-indigo-300"
+          className="text-xs uppercase tracking-wider font-semibold text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300"
         >
           Manage ›
         </button>
@@ -3653,7 +3638,7 @@ function NorthStarsStrip({
             <li key={star.id}>
               <button
                 onClick={() => onOpenStar(star.id)}
-                className="w-full text-left px-4 py-2 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800 dark:bg-gray-950 transition-colors"
+                className="w-full text-left px-4 py-2 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full flex-shrink-0"
@@ -3662,12 +3647,12 @@ function NorthStarsStrip({
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{star.name}</div>
                   {star.direction && (
-                    <div className="text-[11px] text-gray-500 dark:text-gray-400 italic truncate">
+                    <div className="text-[13px] text-gray-500 dark:text-gray-400 italic truncate">
                       {star.direction}
                     </div>
                   )}
                 </div>
-                <span className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 flex-shrink-0">
+                <span className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 flex-shrink-0">
                   Open ›
                 </span>
               </button>
@@ -3701,7 +3686,7 @@ function AgedDumpStrip({
           <span className="text-base">📥</span>
           <h3 className="text-[13px] font-semibold text-sky-900 dark:text-sky-100">Aging in the Hold</h3>
         </div>
-        <span className="text-[10px] uppercase tracking-wider font-bold text-sky-700 dark:text-sky-300">
+        <span className="text-xs uppercase tracking-wider font-bold text-sky-700 dark:text-sky-300">
           {tasks.length} task{tasks.length === 1 ? '' : 's'} · schedule or drop
         </span>
       </header>
@@ -3714,13 +3699,13 @@ function AgedDumpStrip({
             <li key={t.id} className="px-3 py-2 flex items-center gap-2">
               <div className="flex-1 min-w-0">
                 <div className="text-sm text-gray-900 dark:text-gray-100 truncate">{t.label}</div>
-                <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
+                <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                   {ageDays}d ago
                 </div>
               </div>
               <button
                 onClick={() => onSchedule(t)}
-                className="flex-shrink-0 px-2.5 py-1 text-[11px] font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-md transition-colors"
+                className="flex-shrink-0 px-2.5 py-1 text-[13px] font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-md transition-colors"
                 title="Schedule this task on the calendar"
               >
                 ↳ Schedule
@@ -3884,10 +3869,10 @@ function StateLogStrip({
   const suggestedReasons = recentReasons.slice(0, 10);
 
   return (
-    <section className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
-      <header className="px-4 py-2 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-        <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200">Log a moment</h3>
-        <span className="text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500">
+    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
+      <header className="px-5 pt-4 pb-1 flex items-center justify-between">
+        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Log a moment</h3>
+        <span className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500">
           {todaysEntries.length === 0
             ? 'Where are you right now?'
             : `${todaysEntries.length} today`}
@@ -3923,7 +3908,7 @@ function StateLogStrip({
                     {opt.label}
                   </span>
                   <span
-                    className={`text-[10px] uppercase tracking-wider font-bold ${
+                    className={`text-xs uppercase tracking-wider font-bold ${
                       active ? 'opacity-70' : 'text-gray-400 dark:text-gray-500'
                     }`}
                   >
@@ -3934,7 +3919,7 @@ function StateLogStrip({
                   {opt.cues.map((c) => (
                     <span
                       key={c}
-                      className={`px-1.5 py-0.5 rounded text-[10px] leading-tight ${
+                      className={`px-1.5 py-0.5 rounded text-xs leading-tight ${
                         active
                           ? `${opt.chipBg} ${opt.text}`
                           : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
@@ -3953,7 +3938,7 @@ function StateLogStrip({
         {pendingZone && (
           <div className="space-y-3">
             <div>
-              <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
+              <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
                 Because…
               </div>
               <div className="flex items-center gap-1.5">
@@ -3969,12 +3954,12 @@ function StateLogStrip({
                     }
                   }}
                   placeholder='e.g. "morning run", "8h sleep", "coffee"'
-                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-400"
                 />
                 <button
                   onClick={commitReasonDraft}
                   disabled={!reasonDraft.trim()}
-                  className="px-2.5 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 dark:text-indigo-300 disabled:text-gray-300 dark:text-gray-600"
+                  className="px-2.5 py-2 text-xs font-semibold text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 disabled:text-gray-300 dark:text-gray-600"
                 >
                   Add
                 </button>
@@ -3985,17 +3970,17 @@ function StateLogStrip({
                     <button
                       key={r}
                       onClick={() => toggleReason(r)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono text-indigo-800 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-800 dark:bg-indigo-900/40"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-xs tabular-nums text-accent-800 dark:text-accent-200 bg-accent-50 dark:bg-accent-950/40 border border-accent-200 dark:border-accent-800 rounded-full hover:bg-accent-100 dark:hover:bg-accent-800"
                     >
                       {r}
-                      <span className="text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 dark:text-indigo-300">×</span>
+                      <span className="text-accent-400 hover:text-accent-700 dark:hover:text-accent-300">×</span>
                     </button>
                   ))}
                 </div>
               )}
               {suggestedReasons.length > 0 && (
                 <div className="mt-2">
-                  <div className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">
+                  <div className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">
                     Recent
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -4005,10 +3990,10 @@ function StateLogStrip({
                         <button
                           key={r}
                           onClick={() => toggleReason(r)}
-                          className={`px-2 py-0.5 text-[11px] font-mono rounded-full border transition-colors ${
+                          className={`px-2 py-0.5 text-[13px] tabular-nums rounded-full border transition-colors ${
                             active
-                              ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700 text-indigo-800 dark:text-indigo-200'
-                              : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:border-indigo-300 dark:hover:border-indigo-700 dark:border-indigo-700'
+                              ? 'bg-accent-50 dark:bg-accent-950/40 border-accent-300 dark:border-accent-700 text-accent-800 dark:text-accent-200'
+                              : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:border-accent-300 dark:hover:border-accent-700'
                           }`}
                         >
                           {r}
@@ -4021,7 +4006,7 @@ function StateLogStrip({
             </div>
 
             <div>
-              <div className="text-[10px] uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
+              <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
                 Note (optional)
               </div>
               <input
@@ -4029,20 +4014,20 @@ function StateLogStrip({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder='One-line context if you want to remember why later'
-                className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-400"
               />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 onClick={cancel}
-                className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 dark:text-gray-200"
+                className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
               >
                 Cancel
               </button>
               <button
                 onClick={submit}
-                className="px-3 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors"
+                className="px-3 py-2 text-sm font-semibold text-white bg-accent-600 hover:bg-accent-700 rounded-lg transition-colors"
               >
                 Log
               </button>
@@ -4060,12 +4045,12 @@ function StateLogStrip({
           return (
             <div className={`rounded-xl border px-3 py-2.5 ${style.bg} border-transparent`}>
               <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                <span className={`text-[11px] font-semibold ${style.text}`}>
+                <span className={`text-[13px] font-semibold ${style.text}`}>
                   {zone === 'hyper' ? 'Bring it down' : 'Bring it up'}
                 </span>
                 <button
                   onClick={() => setJustLogged(null)}
-                  className="text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                  className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
                 >
                   Dismiss
                 </button>
@@ -4101,7 +4086,7 @@ function StateLogStrip({
                           <span>{a.emoji}</span>
                           <span className="font-medium">{a.label}</span>
                           {a.minutes !== undefined && (
-                            <span className="text-[10px] text-gray-400 dark:text-gray-500 tabular-nums">
+                            <span className="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
                               {a.minutes}m
                             </span>
                           )}
@@ -4111,7 +4096,7 @@ function StateLogStrip({
                   </div>
                   <button
                     onClick={onOpenRegulate}
-                    className="mt-2 text-[10px] uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                    className="mt-2 text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
                   >
                     Edit resets →
                   </button>
@@ -4126,7 +4111,7 @@ function StateLogStrip({
             axis so the day reads consistently. */}
         {todaysEntries.length > 0 && (
           <div className="pt-1">
-            <div className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">
+            <div className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">
               Today
             </div>
             <ul className="space-y-1">
@@ -4135,7 +4120,7 @@ function StateLogStrip({
                 return (
                   <li key={e.id} className="flex items-center gap-2 group">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] ${s.bg} ${s.text}`}
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[13px] ${s.bg} ${s.text}`}
                       title={s.label}
                     >
                       <span>{s.emoji}</span>
