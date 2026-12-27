@@ -93,7 +93,40 @@ export const DEFAULT_INDICATORS: BasicIndicator[] = [
     warnAfterHourOfDay: 23,
     urgentAfterHourOfDay: 25, // past midnight — never matches, but kept for clarity
   },
+  {
+    id: 'preset-social',
+    preset: 'social',
+    iconKey: 'social',
+    name: 'Social',
+    icon: '💬',
+    hint: 'Talk to someone · a call, a text, a meal together',
+    mode: 'daily',
+    enabled: true,
+    warnAfterHourOfDay: 20,
+    urgentAfterHourOfDay: 23,
+  },
+  {
+    id: 'preset-fun',
+    preset: 'fun',
+    iconKey: 'fun',
+    name: 'Fun',
+    icon: '⭐',
+    hint: 'Something just because you enjoy it',
+    mode: 'daily',
+    enabled: true,
+    warnAfterHourOfDay: 21,
+    urgentAfterHourOfDay: 23,
+  },
 ];
+
+// Presets can be switched off but never removed, so a preset missing from a
+// saved list is one added in a later release. Append those, so they reach
+// people whose indicators were saved before it existed.
+function withNewPresets(saved: BasicIndicator[]): BasicIndicator[] {
+  const have = new Set(saved.map((i) => i.preset).filter(Boolean));
+  const missing = DEFAULT_INDICATORS.filter((d) => d.preset && !have.has(d.preset));
+  return missing.length > 0 ? [...saved, ...missing] : saved;
+}
 
 export type IndicatorState = 'cold' | 'green' | 'amber' | 'red';
 
@@ -215,7 +248,7 @@ export function useDashboard() {
       const localLogs = local.dashboard?.logs || [];
       const localExceptions = local.dashboard?.occurrenceExceptions || [];
       // First-run seeding: if no indicators have ever been saved, plant the defaults.
-      setIndicators(localInds && localInds.length > 0 ? localInds : DEFAULT_INDICATORS);
+      setIndicators(localInds && localInds.length > 0 ? withNewPresets(localInds) : DEFAULT_INDICATORS);
       setLogs(localLogs);
       setExceptions(localExceptions);
       setLoaded(true);
@@ -226,7 +259,7 @@ export function useDashboard() {
           const cloud = await syncLoad(key);
           if (cloud.dashboard?.indicators) {
             // Indicators: cloud wins for indicators since they're config.
-            setIndicators(cloud.dashboard.indicators);
+            setIndicators(withNewPresets(cloud.dashboard.indicators));
           }
           if (cloud.dashboard?.logs) {
             // Logs: union by id, like other slices.

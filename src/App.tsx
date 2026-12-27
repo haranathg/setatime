@@ -928,12 +928,12 @@ function AppMain({
           }}
           dashboardIndicators={dashboardIndicators}
           dashboardViews={dashboardViews}
+          dashboardLogs={indicatorLogs}
           onLogIndicator={logIndicator}
           onUndoLastIndicatorLog={undoLastIndicatorLog}
           onToggleIndicatorEnabled={toggleIndicatorEnabled}
           onAddCustomIndicator={addCustomIndicator}
           onRemoveIndicator={removeIndicator}
-          onPushIndicatorToDump={addManualTask}
           onSetCadence={setIndicatorCadence}
           onSetSchedule={setIndicatorSchedule}
           onSetPause={setIndicatorPause}

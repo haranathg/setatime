@@ -102,6 +102,23 @@ const MedsGlyph: GlyphComponent = ({ size = 28 }) => (
   </svg>
 );
 
+// Social — a speech bubble with three dots.
+const SocialGlyph: GlyphComponent = ({ size = 28 }) => (
+  <svg {...svgProps(size)}>
+    <path d="M4 6.5 a 2.5 2.5 0 0 1 2.5 -2.5 h 11 a 2.5 2.5 0 0 1 2.5 2.5 v 7 a 2.5 2.5 0 0 1 -2.5 2.5 h -6.5 l -4 3.5 v -3.5 h -0.5 a 2.5 2.5 0 0 1 -2.5 -2.5 z" />
+    <path d="M8.5 10 h 0.01" />
+    <path d="M12 10 h 0.01" />
+    <path d="M15.5 10 h 0.01" />
+  </svg>
+);
+
+// Fun — a five-point star.
+const FunGlyph: GlyphComponent = ({ size = 28 }) => (
+  <svg {...svgProps(size)}>
+    <path d="M12 3.5 l 2.6 5.3 l 5.9 0.9 l -4.25 4.1 l 1 5.8 l -5.25 -2.75 l -5.25 2.75 l 1 -5.8 l -4.25 -4.1 l 5.9 -0.9 z" />
+  </svg>
+);
+
 const REGISTRY: Record<string, GlyphComponent> = {
   hydration: HydrationGlyph,
   shower: ShowerGlyph,
@@ -111,6 +128,8 @@ const REGISTRY: Record<string, GlyphComponent> = {
   sleep: SleepGlyph,
   sun: SunGlyph,
   meds: MedsGlyph,
+  social: SocialGlyph,
+  fun: FunGlyph,
 };
 
 // Render the best icon we have. Prefer iconKey, then preset (so old data

@@ -6,6 +6,7 @@ import type {
   Pin,
   PredictionEntry,
   BasicIndicator,
+  BasicLog,
   IndicatorMode,
   SpiralCadence,
   SpiralSchedule,
@@ -34,6 +35,7 @@ import { ProjectChip, ProjectPicker } from './ProjectChip';
 import { downscaleForStorage } from '../utils/imageDownscale';
 import { formatDaysUntil, isStalled, nextDeadline } from '../hooks/useProjects';
 import GardenStrip from './GardenStrip';
+import HowYouFeel from './HowYouFeel';
 import type { GardenNudge } from '../hooks/useGarden';
 
 interface TodayViewProps {
@@ -51,6 +53,7 @@ interface TodayViewProps {
   // Upward Spirals (formerly "daily basics")
   dashboardIndicators: BasicIndicator[];
   dashboardViews: IndicatorView[];
+  dashboardLogs: BasicLog[];
   onLogIndicator: (id: string) => void;
   onUndoLastIndicatorLog: (id: string) => void;
   onToggleIndicatorEnabled: (id: string) => void;
@@ -66,7 +69,6 @@ interface TodayViewProps {
     urgentAfterHourOfDay?: number;
   }) => BasicIndicator;
   onRemoveIndicator: (id: string) => void;
-  onPushIndicatorToDump: (label: string) => void;
   onSetCadence: (id: string, cadence: SpiralCadence, daysOfWeek?: number[]) => void;
   onSetSchedule: (id: string, schedule: SpiralSchedule | null) => void;
   onSetPause: (id: string, until: string | null | undefined) => void;
@@ -214,12 +216,12 @@ export default function TodayView({
   onReflectPrediction,
   dashboardIndicators,
   dashboardViews,
+  dashboardLogs,
   onLogIndicator,
   onUndoLastIndicatorLog,
   onToggleIndicatorEnabled,
   onAddCustomIndicator,
   onRemoveIndicator,
-  onPushIndicatorToDump,
   onSetCadence,
   onSetSchedule,
   onSetPause,
@@ -652,16 +654,18 @@ export default function TodayView({
       <BasicsDashboard
                     indicators={dashboardIndicators}
                     views={dashboardViews}
+                    logs={dashboardLogs}
+                    stateEntries={stateLogTodaysEntries}
+                    onBreathe={onGoBreathe}
+                    onRegulate={onOpenRegulate}
                     onLog={(id) => {
                       onLogIndicator(id);
                       const ind = dashboardIndicators.find((i) => i.id === id);
                       if (ind) setUndoToast({ id: `t-${Date.now()}`, spiralId: id, label: ind.name });
                     }}
-                    onUndoLast={onUndoLastIndicatorLog}
                     onToggle={onToggleIndicatorEnabled}
                     onAddCustom={onAddCustomIndicator}
                     onRemove={onRemoveIndicator}
-                    onPushToDump={onPushIndicatorToDump}
                     onSetCadence={onSetCadence}
                     onSetSchedule={onSetSchedule}
                     onSetPause={onSetPause}
@@ -1547,12 +1551,14 @@ function UndoLogToast({
 function BasicsDashboard({
   indicators,
   views,
+  logs,
+  stateEntries,
   onLog,
-  onUndoLast,
+  onBreathe,
+  onRegulate,
   onToggle,
   onAddCustom,
   onRemove,
-  onPushToDump,
   onSetCadence,
   onSetSchedule,
   onSetPause,
@@ -1561,12 +1567,14 @@ function BasicsDashboard({
 }: {
   indicators: BasicIndicator[];
   views: IndicatorView[];
+  logs: BasicLog[];
+  stateEntries: StateLogEntry[];
   onLog: (id: string) => void;
-  onUndoLast: (id: string) => void;
+  onBreathe: () => void;
+  onRegulate: () => void;
   onToggle: (id: string) => void;
   onAddCustom: TodayViewProps['onAddCustomIndicator'];
   onRemove: (id: string) => void;
-  onPushToDump: (label: string) => void;
   onSetCadence: TodayViewProps['onSetCadence'];
   onSetSchedule: TodayViewProps['onSetSchedule'];
   onSetPause: TodayViewProps['onSetPause'];
@@ -1580,7 +1588,7 @@ function BasicsDashboard({
     return (
       <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl px-4 py-3">
         <header className="flex items-center justify-between">
-          <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Upward spirals</h3>
+          <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">How you feel</h3>
           <button
             onClick={() => setSettingsOpen(true)}
             className="text-[13px] uppercase tracking-wider text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
@@ -1589,36 +1597,23 @@ function BasicsDashboard({
           </button>
         </header>
         <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-2">
-          No active indicators. Open settings to turn on hydration, meals, exercise, sleep, etc.
+          Nothing is being tracked. Open settings to turn on hydration, meals, sleep and the rest.
         </p>
       </section>
     );
   }
 
   return (
-    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
-      <header className="px-4 py-2 bg-gray-50 dark:bg-gray-950 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Daily basics</h3>
-        <button
-          onClick={() => setSettingsOpen(true)}
-          className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-          title="Manage indicators"
-        >
-          ⚙
-        </button>
-      </header>
-      <div className="grid grid-cols-3 gap-2 p-3">
-        {views.map((v) => (
-          <IndicatorTile
-            key={v.indicator.id}
-            view={v}
-            stars={northStars}
-            onLog={() => onLog(v.indicator.id)}
-            onUndoLast={() => onUndoLast(v.indicator.id)}
-            onPushToDump={() => onPushToDump(`Log ${v.indicator.name.toLowerCase()}`)}
-          />
-        ))}
-      </div>
+    <>
+      <HowYouFeel
+        indicators={views.map((v) => v.indicator)}
+        logs={logs}
+        stateEntries={stateEntries}
+        onLog={onLog}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onBreathe={onBreathe}
+        onRegulate={onRegulate}
+      />
       {settingsOpen && (
         <IndicatorSettingsModal
           indicators={indicators}
@@ -1633,103 +1628,7 @@ function BasicsDashboard({
           onToggleIndicatorStar={onToggleIndicatorStar}
         />
       )}
-    </section>
-  );
-}
-
-// Background gradient + ring per state. Simulates a warning-light "lamp"
-// rather than a flat block: soft inner gradient, ring acts as bezel, the
-// glyph picks up the state color via currentColor.
-const TILE_STYLES: Record<IndicatorView['state'], string> = {
-  cold: 'bg-gradient-to-br from-gray-50 to-gray-100 ring-1 ring-gray-200 text-gray-400 dark:text-gray-500',
-  green:
-    'bg-gradient-to-br from-emerald-50 to-emerald-100 ring-1 ring-emerald-200 text-emerald-700 dark:text-emerald-300',
-  amber:
-    'bg-gradient-to-br from-amber-50 to-amber-100 ring-1 ring-amber-300 text-amber-700 dark:text-amber-300 shadow-[inset_0_0_0_1px_rgba(217,119,6,0.15)]',
-  red:
-    'bg-gradient-to-br from-red-50 to-red-100 ring-2 ring-red-300 text-red-700 dark:text-red-300 shadow-[inset_0_0_18px_rgba(239,68,68,0.25)] animate-pulse',
-};
-
-function IndicatorTile({
-  view,
-  stars,
-  onLog,
-  onUndoLast,
-  onPushToDump,
-}: {
-  view: IndicatorView;
-  stars: NorthStar[];
-  onLog: () => void;
-  onUndoLast: () => void;
-  onPushToDump: () => void;
-}) {
-  const { indicator: ind, state, todayCount, minutesSinceLast } = view;
-  const taggedStars = (ind.northStarIds ?? [])
-    .map((id) => stars.find((s) => s.id === id))
-    .filter((s): s is NorthStar => !!s && !s.archivedAt);
-  const sub = (() => {
-    if (ind.mode === 'counter') {
-      const target = ind.dailyTarget ? `/${ind.dailyTarget}` : '';
-      return `${todayCount}${target}`;
-    }
-    return todayCount > 0 ? 'Done today' : 'Not yet';
-  })();
-  const microLine = (() => {
-    if (ind.mode === 'counter' && minutesSinceLast != null) {
-      if (minutesSinceLast < 60) return `${minutesSinceLast}m ago`;
-      const h = Math.floor(minutesSinceLast / 60);
-      const m = minutesSinceLast % 60;
-      return m === 0 ? `${h}h ago` : `${h}h${m}m ago`;
-    }
-    if (ind.mode === 'counter' && minutesSinceLast == null) return 'Not yet today';
-    return null;
-  })();
-
-  const showEscalation = state === 'amber' || state === 'red';
-
-  return (
-    <div className="relative">
-      <button
-        onClick={onLog}
-        className={`w-full aspect-square rounded-[22px] flex flex-col items-center justify-center gap-1 px-1.5 pt-2 pb-1 transition-all ${TILE_STYLES[state]}`}
-        title={ind.hint || ind.name}
-      >
-        <IndicatorIcon indicator={ind} size={30} />
-        <div className="text-[13px] font-semibold tracking-tight leading-tight">{ind.name}</div>
-        <div className="text-xs tabular-nums leading-tight opacity-90">{sub}</div>
-        {microLine && <div className="text-[9px] opacity-60 leading-tight">{microLine}</div>}
-        {taggedStars.length > 0 && (
-          <div className="absolute bottom-1 left-1 flex items-center gap-0.5">
-            {taggedStars.slice(0, 3).map((s) => (
-              <span
-                key={s.id}
-                title={s.name}
-                className="w-1.5 h-1.5 rounded-full ring-1 ring-white/70"
-                style={{ backgroundColor: colorFor(s.color).hex }}
-              />
-            ))}
-          </div>
-        )}
-      </button>
-      {todayCount > 0 && (
-        <button
-          onClick={onUndoLast}
-          className="absolute top-1 left-1 text-xs leading-none w-5 h-5 rounded-full bg-white/80 dark:bg-gray-800/80 backdrop-blur ring-1 ring-gray-200 dark:ring-gray-700 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:text-red-400 transition-colors"
-          title="Undo last log"
-        >
-          ↩
-        </button>
-      )}
-      {showEscalation && (
-        <button
-          onClick={onPushToDump}
-          className="absolute top-1 right-1 text-xs uppercase tracking-wider font-bold leading-none px-1.5 py-1 rounded-md bg-white dark:bg-gray-900 ring-1 ring-current shadow-sm hover:bg-red-500 hover:text-white hover:ring-red-500 transition-colors"
-          title="Push as an urgent task to the Hold"
-        >
-          ↗
-        </button>
-      )}
-    </div>
+    </>
   );
 }
 

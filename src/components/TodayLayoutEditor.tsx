@@ -16,7 +16,7 @@ const SECTION_META: Record<TodaySectionKey, LayoutItemMeta> = {
   weekBoard:   { label: 'This week',      hint: 'The week board' },
   northStars:  { label: 'North Stars',    hint: 'Your long-term anchors' },
   stateLog:    { label: 'Log a moment',   hint: 'Window of tolerance, and your resets' },
-  basics:      { label: 'Daily basics',   hint: 'Hydration, meals, sleep and the rest' },
+  basics:      { label: 'How you feel',   hint: 'Meters for food, water, sleep and the rest, and what would help' },
   predictions: { label: 'Lab reflections', hint: 'Predictions waiting to be closed out' },
   agedDump:    { label: 'Aging in Hold',  hint: 'Captured tasks going stale' },
   pins:        { label: "Don't forget",   hint: 'Friction-free todos' },
