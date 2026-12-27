@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getSecretKey,
   setSecretKey,
@@ -9,54 +9,18 @@ import {
   retryCloudLoad,
   type SyncStatus,
 } from '../services/syncService';
+import NavMenu from './NavMenu';
+import {
+  loadPins,
+  loadRecent,
+  pushRecent,
+  savePins,
+  screenFor,
+  MAX_PINS,
+  type ActiveView,
+} from '../utils/navigation';
 
-export type ActiveView =
-  | 'calendar'
-  | 'habits'
-  | 'books'
-  | 'stats'
-  | 'braindump'
-  | 'chart'
-  | 'inbox'
-  | 'today'
-  | 'predictions'
-  | 'stars'
-  | 'horizon'
-  | 'grounding'
-  | 'underway'
-  | 'compass'
-  | 'regulate'
-  | 'triage'
-  | 'notes'
-  | 'principles'
-  | 'maps'
-  | 'projects'
-  | 'lectures'
-  | 'garden';
-
-export type Hub = 'today' | 'projects' | 'log' | 'charts' | 'sail';
-
-// Which hub does an existing view belong to? Drives the outer tab highlight
-// and the sub-tab strip visibility.
-export function hubForView(view: ActiveView): Hub {
-  if (view === 'today' || view === 'triage') return 'today'; // Triage is an activation move launched from Today
-  if (view === 'projects' || view === 'lectures') return 'projects';
-  if (view === 'inbox' || view === 'braindump') return 'log'; // Hold merged into Log
-  if (view === 'chart' || view === 'notes' || view === 'principles' || view === 'maps' || view === 'stars' || view === 'books' || view === 'habits' || view === 'stats' || view === 'horizon' || view === 'garden') {
-    return 'charts';
-  }
-  return 'sail'; // calendar + grounding + predictions (Lab)
-}
-
-// Tapping a hub goes to that hub's default view. Later versions could
-// remember the last visited sub-view per hub; keeping it simple for v1.
-export function defaultViewForHub(hub: Hub): ActiveView {
-  if (hub === 'today') return 'today';
-  if (hub === 'projects') return 'projects';
-  if (hub === 'log') return 'inbox';
-  if (hub === 'charts') return 'garden';
-  return 'calendar';
-}
+export type { ActiveView };
 
 interface HeaderProps {
   activeView: ActiveView;
@@ -118,7 +82,49 @@ export default function Header({ activeView, onViewChange, syncing, syncError, o
     }
   };
 
-  const activeHub = hubForView(activeView);
+  // Navigation: Today, the screens pinned to the bar, and one menu holding
+  // everything. Pins and recents are per device.
+  const [pins, setPins] = useState<ActiveView[]>(loadPins);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [recent, setRecent] = useState<ActiveView[]>(loadRecent);
+  const recentRef = useRef(recent);
+  useEffect(() => {
+    // Recorded on every screen change, wherever it came from; read back into
+    // state when the menu opens.
+    recentRef.current = pushRecent(recentRef.current, activeView);
+  }, [activeView]);
+  const openMenu = useCallback(() => {
+    setRecent(recentRef.current);
+    setMenuOpen(true);
+  }, []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openMenu();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [openMenu]);
+  const togglePin = (view: ActiveView) => {
+    setPins((prev) => {
+      const next = prev.includes(view) ? prev.filter((v) => v !== view) : prev.length < MAX_PINS ? [...prev, view] : prev;
+      savePins(next);
+      return next;
+    });
+  };
+
+  const current = screenFor(activeView);
+  const badges: Partial<Record<ActiveView, number>> = { inbox: inboxTriageCount, projects: stalledProjectCount };
+  const barViews: ActiveView[] = ['today', ...pins];
+  const onBar = activeView === 'today' || (!!current && pins.includes(current.view));
+  // Counts for screens that aren't on the bar surface on the menu button, so
+  // a stalled project or untriaged task is never hidden behind it.
+  const menuBadge = (['inbox', 'projects'] as const)
+    .filter((v) => !pins.includes(v))
+    .reduce((sum, v) => sum + (badges[v] ?? 0), 0);
 
   // Baked in at build time by the deploy workflow. Format: "<major>.<minor>.<build>"
   // where <major>.<minor> comes from package.json and <build> is the commit
@@ -307,221 +313,69 @@ export default function Header({ activeView, onViewChange, syncing, syncError, o
         </div>
       </div>
 
-      {/* Hub tab strip — Today · Log · Charts · Sail */}
-      <nav className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1 mx-4 mb-1.5">
-        {(
-          [
-            { hub: 'today' as const, label: 'Today', title: 'Deck: what\'s happening right now' },
-            { hub: 'projects' as const, label: 'Projects', title: 'The fleet: every outcome you are steering, and its next move' },
-            { hub: 'log' as const, label: 'Log', title: 'Ship\'s log: capture thoughts and inbox triage' },
-            { hub: 'charts' as const, label: 'Charts', title: 'Consult your charts: notes, predictions, stars, books, habits, stats' },
-            { hub: 'sail' as const, label: 'Sail', title: 'Set course: calendar and hold' },
-          ] as const
-        ).map(({ hub, label, title }) => {
-          const active = activeHub === hub;
-          // Log hub carries a badge that sums the triage-needed count. Held
-          // tasks are the pool, not "behind" — they don't inflate the badge.
-          const showLogBadge = hub === 'log' && inboxTriageCount > 0;
-          const showProjectsBadge = hub === 'projects' && stalledProjectCount > 0;
+      {/* One bar: Today, the pinned screens, and the menu of everything.
+          When the current screen isn't on the bar, the menu button carries
+          its name, so the bar always says where you are. */}
+      <nav aria-label="Main" className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1 mx-4 mb-2">
+        {barViews.map((view) => {
+          const label = view === 'today' ? 'Today' : screenFor(view)?.label ?? view;
+          const active = view === 'today' ? activeView === 'today' : current?.view === view;
+          const badge = badges[view] ?? 0;
           return (
             <button
-              key={hub}
-              onClick={() => onViewChange(defaultViewForHub(hub))}
-              className={`relative flex-1 whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+              key={view}
+              onClick={() => onViewChange(view)}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex-1 min-w-0 truncate px-2 py-1.5 text-sm font-medium rounded-md transition-colors ${
                 active
                   ? 'bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 shadow-sm'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
               }`}
-              title={title}
             >
               {label}
-              {showLogBadge && (
+              {badge > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 text-[10px] font-bold bg-amber-500 text-white rounded-full flex items-center justify-center tabular-nums">
-                  {inboxTriageCount}
-                </span>
-              )}
-              {showProjectsBadge && (
-                <span
-                  className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 text-[10px] font-bold bg-amber-500 text-white rounded-full flex items-center justify-center tabular-nums"
-                  title={`${stalledProjectCount} stalled ${stalledProjectCount === 1 ? 'project' : 'projects'}`}
-                >
-                  {stalledProjectCount}
+                  {badge}
                 </span>
               )}
             </button>
           );
         })}
+        <button
+          onClick={openMenu}
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          aria-label={onBar ? 'All screens' : `${current?.label ?? 'Menu'} — open all screens`}
+          title="All screens (⌘K)"
+          className={`relative flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            !onBar
+              ? 'bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 shadow-sm'
+              : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100'
+          }`}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="flex-shrink-0" aria-hidden>
+            <path d="M4 7 h 16 M4 12 h 16 M4 17 h 16" />
+          </svg>
+          <span className="truncate">{onBar ? 'All' : current?.label ?? 'All'}</span>
+          {menuBadge > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 text-[10px] font-bold bg-amber-500 text-white rounded-full flex items-center justify-center tabular-nums">
+              {menuBadge}
+            </span>
+          )}
+        </button>
       </nav>
 
-      {/* Projects sub-pills — the board of outcomes, and the imported
-          lecture list those outcomes are often made of. */}
-      {activeHub === 'projects' && (
-        <SubPillRow
+      {menuOpen && (
+        <NavMenu
           activeView={activeView}
-          onViewChange={onViewChange}
-          primary={[
-            { view: 'projects', label: 'Board',    title: 'Every outcome you are steering, and its next move' },
-            { view: 'lectures', label: 'Lectures', title: 'Imported school calendar — track 1st / 2nd / 3rd pass' },
-          ]}
-          secondary={[]}
-        />
-      )}
-
-      {/* Charts sub-pills — primary + "More ▾" dropdown for less-used
-          check-in surfaces. */}
-      {activeHub === 'charts' && (
-        <SubPillRow
-          activeView={activeView}
-          onViewChange={onViewChange}
-          primary={[
-            { view: 'garden',     label: 'Garden',     title: 'Positive-action log — watch your categories grow' },
-            { view: 'notes',      label: 'Journal',    title: 'Free-form reflections, observations, ideas' },
-            { view: 'stars',      label: 'Stars',      title: 'North Stars: 1–3 long-term anchors' },
-            { view: 'maps',       label: 'Maps',       title: 'Mind-map a lecture into its shape' },
-            { view: 'principles', label: 'Principles', title: 'Regret → value → action: your personal creed' },
-          ]}
-          secondary={[
-            { view: 'chart',   label: 'Chart',   title: 'Chart notes: SOAP-style self check-ins' },
-            { view: 'horizon', label: 'Horizon', title: 'Zoom out: the whole arc of your life' },
-            { view: 'books',   label: 'Books',   title: 'Reading tracker' },
-            { view: 'habits',  label: 'Habits',  title: 'Behavioral-activation votes' },
-            { view: 'stats',   label: 'Stats',   title: 'Numbers over time' },
-          ]}
-        />
-      )}
-
-      {/* Sail sub-pills — Underway + Lab + Calendar as primary; Grounding
-          and Compass tucked (still one tap from the Today Activate menu). */}
-      {activeHub === 'sail' && (
-        <SubPillRow
-          activeView={activeView}
-          onViewChange={onViewChange}
-          primary={[
-            { view: 'underway',    label: 'Underway', title: 'One task, one session — synthetic body-doubling' },
-            { view: 'predictions', label: 'Lab',      title: 'Prediction Lab: predict, leap, initiate' },
-            { view: 'regulate',    label: 'Regulate', title: 'Window of tolerance: your ways back from hyper or hypo' },
-            { view: 'calendar',    label: 'Calendar', title: 'Weekly calendar with blocks' },
-          ]}
-          secondary={[
-            { view: 'grounding', label: 'Grounding', title: 'Steady the helm — box breathing timer' },
-            { view: 'compass',   label: 'Compass',   title: 'Circle of Control — sort what you can steer from what you can\'t' },
-          ]}
+          pins={pins}
+          recent={recent}
+          badges={badges}
+          onGo={onViewChange}
+          onTogglePin={togglePin}
+          onClose={closeMenu}
         />
       )}
     </header>
-  );
-}
-
-// ---------- Sub-pill row with More dropdown ----------
-//
-// Renders `primary` pills inline and tucks `secondary` behind a
-// "More ▾" popover. If the active view is one of the secondary items,
-// its pill also renders inline (styled active) so the user isn't
-// confused about where they are — the "More" label switches to "N more"
-// while it's picked.
-
-type PillItem = { view: ActiveView; label: string; title: string };
-
-function SubPillRow({
-  activeView,
-  onViewChange,
-  primary,
-  secondary,
-}: {
-  activeView: ActiveView;
-  onViewChange: (view: ActiveView) => void;
-  primary: PillItem[];
-  secondary: PillItem[];
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Close on outside click / escape so the popover feels lightweight.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  const activeInSecondary = secondary.find((p) => p.view === activeView);
-  // If the active view is one of the tucked pills, show it inline too
-  // so the user isn't lost. Primary + optionally the active-secondary.
-  const inlinePills = activeInSecondary
-    ? [...primary, activeInSecondary]
-    : primary;
-
-  const pillClass = (active: boolean) =>
-    `flex-shrink-0 whitespace-nowrap px-2.5 py-1 text-[12px] font-medium rounded-full transition-colors ${
-      active
-        ? 'bg-indigo-600 text-white'
-        : 'bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border border-gray-200 dark:border-gray-800'
-    }`;
-
-  return (
-    <div className="relative mx-4 mb-2" ref={ref}>
-      <nav className="flex gap-1 overflow-x-auto no-scrollbar">
-        {inlinePills.map(({ view, label, title }) => (
-          <button
-            key={view}
-            onClick={() => onViewChange(view)}
-            className={pillClass(activeView === view)}
-            title={title}
-          >
-            {label}
-          </button>
-        ))}
-        {secondary.length > 0 && (
-          <button
-            onClick={() => setOpen((v) => !v)}
-            className={`flex-shrink-0 whitespace-nowrap px-2.5 py-1 text-[12px] font-medium rounded-full transition-colors bg-white dark:bg-gray-900 text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border border-gray-200 dark:border-gray-800 ${
-              open ? 'ring-2 ring-indigo-300' : ''
-            }`}
-            title="More surfaces"
-            aria-expanded={open}
-          >
-            More ▾
-          </button>
-        )}
-      </nav>
-
-      {open && secondary.length > 0 && (
-        <div
-          className="absolute right-0 top-full mt-1 z-40 min-w-[10rem] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-lg overflow-hidden"
-          role="menu"
-        >
-          {secondary.map(({ view, label, title }) => {
-            const active = activeView === view;
-            return (
-              <button
-                key={view}
-                onClick={() => {
-                  onViewChange(view);
-                  setOpen(false);
-                }}
-                className={`w-full text-left px-3 py-2 text-[13px] transition-colors ${
-                  active
-                    ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 font-semibold'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 dark:bg-gray-950'
-                }`}
-                title={title}
-                role="menuitem"
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
   );
 }

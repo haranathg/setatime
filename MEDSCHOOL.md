@@ -10,11 +10,11 @@ That container is **Projects**. This doc is the operating manual.
 
 | Layer | Answers | Where |
 |---|---|---|
-| North Stars | Who am I becoming? | Charts → Stars |
-| **Projects** | What outcomes am I steering? | **Projects tab** |
+| North Stars | Who am I becoming? | All → North Stars |
+| **Projects** | What outcomes am I steering? | **All → Projects** |
 | Week board | What moves those this week? | Today → This week |
 | Today's plan | What am I doing today? | Today → Today's plan |
-| Underway | What am I doing *right now*? | Sail → Underway |
+| Underway | What am I doing *right now*? | All → Underway |
 
 Each layer feeds the one below it. You should almost never add work at
 the bottom without it having come from somewhere above — the exception is
@@ -117,7 +117,7 @@ can't honestly fit, drop — the drop counter exists to make that a win.
 Hold. Don't sort it there — sort it Sunday. Hold is the pressure valve;
 the board is the plan.
 
-**When you can't start.** Sail → Underway. Two minutes counts. A project
+**When you can't start.** All → Underway. Two minutes counts. A project
 with a next action already written down is one you can start without
 deciding anything first — that's the entire reason the field exists.
 
@@ -199,7 +199,7 @@ way. Contrast, not daydream.
 
 ## Mapping a lecture
 
-**Charts → Maps**, or **Map it** on any row of the Lectures page — that
+**All → Mind maps**, or **Map it** on any row of the Lectures page — that
 seeds a map with the lecture's title already at the centre.
 
 The rule of the surface is that you never place anything. You type, and it
@@ -272,7 +272,7 @@ depends on the screen in front of you — the same course map wants Tight
 on a laptop and Roomy on a monitor. It does not change the PDF, which has
 its own spacing tuned for paper.
 
-**⤢ Full** in the map's header hides everything else — the hub tabs, the
+**⤢ Full** in the map's header hides everything else — the navigation bar, the
 bar at the bottom, and on a desktop browser its own chrome too. **Esc**
 or **⤡ Exit** comes back. On an iPad the browser will not give up its own
 chrome, so you get the app's space back but not Safari's.
@@ -688,7 +688,7 @@ down.
 
 If you log hyper or hypo, your resets for that direction appear right
 there. Tap one and it is recorded against the entry, so over time
-**Sail → Regulate** shows which of your own moves you actually reach for —
+**All → Regulate** shows which of your own moves you actually reach for —
 `used 4×` beside the ones that are real rather than aspirational.
 
 **Regulate is the library; Stuck is for inertia.** If you are in the
@@ -698,7 +698,7 @@ costs one tap.
 
 ## When you can't make yourself start
 
-Sail → Lab → **Rubicon**. Use it for the specific failure where you know
+All → Prediction Lab → **Rubicon**. Use it for the specific failure where you know
 exactly what you should do and still don't begin — not for fear (that's
 **Leap**) and not for a gut-check (**Quick**/**Deep**).
 
