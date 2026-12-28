@@ -122,9 +122,9 @@ function LoginGate({ onUnlock }: { onUnlock: () => void }) {
 
 export default function App() {
   const [authed, setAuthed] = useState(() => !!getSecretKey());
-  // Garden is the landing surface: open the app, log a positive action,
-  // move on. Today sits one tap away in the hub strip.
-  const [activeView, setActiveView] = useState<ActiveView>('garden');
+  // Today is the landing screen: the regulation check-in sits at its top, so
+  // opening the app puts the score slider in front of you.
+  const [activeView, setActiveView] = useState<ActiveView>('today');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Show login gate if no secret key
