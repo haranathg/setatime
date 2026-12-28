@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ResetActivity, ResetDirection } from '../types';
 
 // The library of ways back into the window of tolerance.
@@ -40,7 +40,10 @@ export default function RegulateView({
   onDelete,
   onResetDefaults,
   onOpenStuck,
+  evidence,
 }: {
+  /** The evidence view (score history, ranked actions, AI reading), shown above the reset list. */
+  evidence?: ReactNode;
   activities: ResetActivity[];
   /** label → how many times it has been tapped from a state log entry. */
   usage: Map<string, { total: number; hyper: number; hypo: number }>;
@@ -73,10 +76,12 @@ export default function RegulateView({
           </button>
         </div>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 leading-snug">
-          Your own ways back into the window of tolerance. When you log hyper or hypo on Today,
-          the matching set appears there — this is where you shape it.
+          How your score has moved, which of your actions lift it, and the list of resets Today
+          offers you when you check in low.
         </p>
       </header>
+
+      {evidence}
 
       {/* The model, in three lines. Here rather than on Today because Today is
           where you act and this is where you learn the vocabulary. */}

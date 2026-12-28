@@ -11,6 +11,7 @@ import HabitsView from './components/HabitsView';
 import BooksView from './components/BooksView';
 import GroundingView from './components/GroundingView';
 import RegulateView from './components/RegulateView';
+import RegulationEvidence from './components/RegulationEvidence';
 import TodayLayoutEditor from './components/TodayLayoutEditor';
 import DayPlannerSheet from './components/DayPlannerSheet';
 import StudySourcesSheet from './components/StudySourcesSheet';
@@ -222,8 +223,15 @@ function AppMain({
     addEntry: addStateLogEntry,
     addEntryLegacy: addStateLogEntryLegacy,
     deleteEntry: deleteStateLogEntry,
-    markResetUsed: markStateLogResetUsed,
     resetUsage: stateLogResetUsage,
+    entries: stateLogEntries,
+    actions: regulationActions,
+    insights: regulationInsights,
+    setInsights: setRegulationInsights,
+    startAction: startRegulationAction,
+    rateAction: rateRegulationAction,
+    skipAction: skipRegulationAction,
+    deleteAction: deleteRegulationAction,
   } = useStateLog();
 
   const {
@@ -340,7 +348,6 @@ function AppMain({
 
   const {
     activities: resetActivities,
-    forZone: resetsForZone,
     addActivity: addResetActivity,
     updateActivity: updateResetActivity,
     deleteActivity: deleteResetActivity,
@@ -950,8 +957,11 @@ function AppMain({
           isTucked={isTodaySectionTucked}
           tuckedCount={todayTuckedCount}
           onOpenCustomise={() => setCustomisingToday(true)}
-          resetsFor={resetsForZone}
-          onUseReset={markStateLogResetUsed}
+          resetActivities={resetActivities}
+          regulationActions={regulationActions}
+          onStartRegulationAction={startRegulationAction}
+          onRateRegulationAction={rateRegulationAction}
+          onSkipRegulationAction={skipRegulationAction}
           onOpenRegulate={() => setActiveView('regulate')}
           onAddStateLogEntry={addStateLogEntry}
           onDeleteStateLogEntry={deleteStateLogEntry}
@@ -1128,6 +1138,17 @@ function AppMain({
         <RegulateView
           activities={resetActivities}
           usage={stateLogResetUsage}
+          evidence={
+            <RegulationEvidence
+              entries={stateLogEntries}
+              actions={regulationActions}
+              indicators={dashboardIndicators}
+              logs={indicatorLogs}
+              insights={regulationInsights}
+              onSaveInsights={setRegulationInsights}
+              onDeleteAction={deleteRegulationAction}
+            />
+          }
           onAdd={addResetActivity}
           onUpdate={updateResetActivity}
           onDelete={deleteResetActivity}
