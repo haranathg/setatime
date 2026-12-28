@@ -704,6 +704,10 @@ export interface StateLogEntry {
   id: string;
   loggedAt: string;             // ISO
   zone?: RegulationZone;        // required for new entries
+  /** How regulated, 1–100, where 100 is peaceful, centered and present.
+   *  Absent on entries made before the score existed; those are left out of
+   *  score statistics rather than given an invented number. */
+  score?: number;
   energy?: EnergyLevel;         // legacy 1-5 dial; pre-zone entries only
   direction?: EnergyDirection;  // legacy; only meaningful alongside `energy`
   feeling?: StateFeeling;       // legacy 3-bucket; only on pre-energy entries
@@ -714,8 +718,38 @@ export interface StateLogEntry {
   resetsUsed?: string[];
 }
 
+/** At or above this score a check-in counts as inside the window. */
+export const REGULATED_AT = 60;
+
+// One thing done to feel better, with the score before it and, once the user
+// rates again, the score after. The difference is the evidence for whether
+// that action works for this person.
+export interface RegulationAction {
+  id: string;
+  label: string;                 // stored by label so it survives edits to the reset list
+  startedAt: string;             // ISO
+  beforeScore: number;
+  zone: RegulationZone;          // the state it was started from
+  afterScore?: number;
+  afterAt?: string;              // ISO
+  skipped?: boolean;             // the user declined to rate again
+}
+
+// The AI's reading of the evidence. Kept with the data so it shows on every
+// device and isn't re-requested on each visit.
+export interface RegulationInsights {
+  generatedAt: string;           // ISO
+  basedOn: number;               // scored check-ins it was computed from
+  summary: string;
+  patterns: { title: string; evidence: string }[];
+  routines: { when: string; action: string; why: string }[];
+  experiments: { action: string; why: string }[];
+}
+
 export interface StateLogState {
   entries: StateLogEntry[];
+  actions?: RegulationAction[];
+  insights?: RegulationInsights;
 }
 
 // ---------- Mind maps ----------
@@ -841,19 +875,26 @@ export type TodaySectionKey =
 
 /** Render order out of the box — the layout as it shipped. */
 export const DEFAULT_TODAY_ORDER: TodaySectionKey[] = [
-  'activate', 'brainDump', 'garden', 'planDay', 'projectsDue', 'block', 'plan', 'commit', 'weekBoard',
-  'northStars', 'stateLog', 'basics', 'predictions', 'agedDump', 'pins',
+  'stateLog', 'basics', 'garden',
+  'activate', 'brainDump', 'planDay', 'projectsDue', 'block', 'plan', 'commit', 'weekBoard',
+  'northStars', 'predictions', 'agedDump', 'pins',
   'upNext',
 ];
 
+// Bumped when the default arrangement changes enough that saved layouts
+// should start over from it. Version 2 put the regulation check-in and the
+// "How you feel" meters at the top of Today.
+export const TODAY_LAYOUT_VERSION = 2;
+
 /** Tucked behind "show more on today" out of the box. */
 export const DEFAULT_TODAY_TUCKED: TodaySectionKey[] = [
-  'northStars', 'stateLog', 'basics', 'predictions', 'agedDump', 'pins',
+  'northStars', 'predictions', 'agedDump', 'pins',
 ];
 
 export interface TodayLayoutState {
   order?: TodaySectionKey[];
   tucked?: TodaySectionKey[];
+  version?: number;           // TODAY_LAYOUT_VERSION when saved; older layouts are discarded
 }
 
 /**

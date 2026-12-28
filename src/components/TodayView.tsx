@@ -14,6 +14,7 @@ import type {
   BrainDumpTask,
   StateLogEntry,
   RegulationZone,
+  RegulationAction,
   ResetActivity,
   TodaySectionKey,
   ActivateKey,
@@ -24,7 +25,7 @@ import type {
   PlanPhoto,
   GardenEntry,
 } from '../types';
-import { effectiveZone, DAILY_PLAN_CAPS } from '../types';
+import { DAILY_PLAN_CAPS } from '../types';
 import { formatTime24to12, formatFullDate } from '../utils/dateHelpers';
 import ActivateIcon from './ActivateIcons';
 import { isCheckedToday } from '../hooks/usePins';
@@ -36,6 +37,7 @@ import { downscaleForStorage } from '../utils/imageDownscale';
 import { formatDaysUntil, isStalled, nextDeadline } from '../hooks/useProjects';
 import GardenStrip from './GardenStrip';
 import HowYouFeel from './HowYouFeel';
+import RegulationCard from './RegulationCard';
 import type { GardenNudge } from '../hooks/useGarden';
 
 interface TodayViewProps {
@@ -84,16 +86,20 @@ interface TodayViewProps {
   // State log — periodic "Feeling ___ because ___" entries
   stateLogTodaysEntries: StateLogEntry[];
   stateLogRecentReasons: string[];
-  resetsFor: (zone: RegulationZone) => ResetActivity[];
+  resetActivities: ResetActivity[];
+  regulationActions: RegulationAction[];
+  onStartRegulationAction: (label: string, from: StateLogEntry) => void;
+  onRateRegulationAction: (id: string, score: number, zone: RegulationZone) => void;
+  onSkipRegulationAction: (id: string) => void;
   // Today layout — see useTodayLayout.
   todayOrder: TodaySectionKey[];
   isTucked: (key: TodaySectionKey) => boolean;
   tuckedCount: number;
   onOpenCustomise: () => void;
-  onUseReset: (entryId: string, label: string) => void;
   onOpenRegulate: () => void;
   onAddStateLogEntry: (input: {
     zone: RegulationZone;
+    score?: number;
     reasons: string[];
     note?: string;
   }) => StateLogEntry;
@@ -234,8 +240,11 @@ export default function TodayView({
   onDropDumpTask,
   stateLogTodaysEntries,
   stateLogRecentReasons,
-  resetsFor,
-  onUseReset,
+  resetActivities,
+  regulationActions,
+  onStartRegulationAction,
+  onRateRegulationAction,
+  onSkipRegulationAction,
   onOpenRegulate,
   todayOrder,
   isTucked,
@@ -638,14 +647,17 @@ export default function TodayView({
     ),
     stateLog: (
       <>
-      <StateLogStrip
+      <RegulationCard
                     todaysEntries={stateLogTodaysEntries}
+                    actions={regulationActions}
+                    resets={resetActivities}
                     recentReasons={stateLogRecentReasons}
-                    resetsFor={resetsFor}
-                    onAdd={onAddStateLogEntry}
-                    onDelete={onDeleteStateLogEntry}
-                    onUseReset={onUseReset}
-                    onOpenRegulate={onOpenRegulate}
+                    onCheckIn={onAddStateLogEntry}
+                    onStartAction={onStartRegulationAction}
+                    onRateAction={onRateRegulationAction}
+                    onSkipAction={onSkipRegulationAction}
+                    onDeleteEntry={onDeleteStateLogEntry}
+                    onOpenEvidence={onOpenRegulate}
                   />
       </>
     ),
@@ -3624,429 +3636,6 @@ function AgedDumpStrip({
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-// ---------- State-log strip ----------
-//
-// Periodic "Feeling ___ because ___" logger. Three feeling chips (Off /
-// Neutral / Good), a reason input with autocomplete of previously-used
-// reason tags, and a save. Today's entries display as a compact chip strip
-// underneath — an at-a-glance view of the day's state trajectory.
-//
-// No rule mining in v2a; the log itself is half the intervention (making
-// state and attribution explicit is calibrating in its own right). v2b
-// will mine correlations and feed suggestions into TaskModal.
-
-// Window-of-tolerance picker. The three cards carry body-level cues rather
-// than just labels, because the hard part is not choosing between three
-// buttons — it is recognising which one you are in. Activation and shutdown
-// both feel like "bad", and they need opposite responses, so naming the cues
-// is the actual intervention here.
-const ZONE_OPTIONS: {
-  value: RegulationZone;
-  label: string;
-  emoji: string;
-  tagline: string;
-  cues: string[];
-  bg: string;
-  ring: string;
-  text: string;
-  chipBg: string;
-}[] = [
-  {
-    value: 'hyper',
-    label: 'Hyper',
-    emoji: '🔥',
-    tagline: 'Too much',
-    cues: ['Racing thoughts', 'Jaw or chest tight', 'Can’t settle', 'Snappy, on edge', 'Scrolling without reading'],
-    bg: 'bg-rose-50 dark:bg-rose-950/40',
-    ring: 'ring-rose-400',
-    text: 'text-rose-800 dark:text-rose-200',
-    chipBg: 'bg-rose-100 dark:bg-rose-900/50',
-  },
-  {
-    value: 'window',
-    label: 'In the window',
-    emoji: '🎯',
-    tagline: 'Workable',
-    cues: ['Can think and feel at once', 'Hard things feel hard, not impossible', 'Can start something', 'Present in the room'],
-    bg: 'bg-emerald-50 dark:bg-emerald-950/40',
-    ring: 'ring-emerald-400',
-    text: 'text-emerald-800 dark:text-emerald-200',
-    chipBg: 'bg-emerald-100 dark:bg-emerald-900/50',
-  },
-  {
-    value: 'hypo',
-    label: 'Hypo',
-    emoji: '🧊',
-    tagline: 'Too little',
-    cues: ['Foggy, heavy', 'Flat or numb', 'Staring, re-reading', 'Everything feels far away', 'Can’t get going'],
-    bg: 'bg-sky-50 dark:bg-sky-950/40',
-    ring: 'ring-sky-400',
-    text: 'text-sky-800 dark:text-sky-200',
-    chipBg: 'bg-sky-100 dark:bg-sky-900/50',
-  },
-];
-
-function zoneStyle(zone: RegulationZone) {
-  return ZONE_OPTIONS.find((o) => o.value === zone) ?? ZONE_OPTIONS[1];
-}
-
-function formatClockTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
-
-function StateLogStrip({
-  todaysEntries,
-  recentReasons,
-  resetsFor,
-  onAdd,
-  onDelete,
-  onUseReset,
-  onOpenRegulate,
-}: {
-  todaysEntries: StateLogEntry[];
-  recentReasons: string[];
-  resetsFor: (zone: RegulationZone) => ResetActivity[];
-  onAdd: (input: { zone: RegulationZone; reasons: string[]; note?: string }) => StateLogEntry;
-  onDelete: (id: string) => void;
-  onUseReset: (entryId: string, label: string) => void;
-  onOpenRegulate: () => void;
-}) {
-  // Picking a zone opens the reason editor. Nothing selected → the strip
-  // stays compact with just the three cards.
-  const [pendingZone, setPendingZone] = useState<RegulationZone | null>(null);
-  const [reasonDraft, setReasonDraft] = useState('');
-  const [reasons, setReasons] = useState<string[]>([]);
-  const [note, setNote] = useState('');
-  // After logging outside the window, the entry that was just written — so
-  // its resets can be offered immediately, and taps recorded against it.
-  const [justLogged, setJustLogged] = useState<StateLogEntry | null>(null);
-  const [usedLabels, setUsedLabels] = useState<string[]>([]);
-
-  const cancel = () => {
-    setPendingZone(null);
-    setReasonDraft('');
-    setReasons([]);
-    setNote('');
-  };
-
-  const commitReasonDraft = () => {
-    const trimmed = reasonDraft.trim().toLowerCase();
-    if (!trimmed) return;
-    if (reasons.includes(trimmed)) {
-      setReasonDraft('');
-      return;
-    }
-    setReasons((prev) => [...prev, trimmed]);
-    setReasonDraft('');
-  };
-
-  const toggleReason = (r: string) => {
-    setReasons((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
-  };
-
-  const submit = () => {
-    if (!pendingZone) return;
-    // Commit any half-typed draft so a Tab-and-Save flow doesn't lose it.
-    const trimmed = reasonDraft.trim().toLowerCase();
-    const finalReasons =
-      trimmed && !reasons.includes(trimmed) ? [...reasons, trimmed] : reasons;
-    const entry = onAdd({ zone: pendingZone, reasons: finalReasons, note });
-    // Outside the window, hand back the way in rather than just filing the
-    // observation. Logging that you are activated and being shown nothing is
-    // the gap this whole surface exists to close.
-    if (pendingZone !== 'window') {
-      setJustLogged(entry);
-      setUsedLabels([]);
-    }
-    cancel();
-  };
-
-  const suggestedReasons = recentReasons.slice(0, 10);
-
-  return (
-    <section className="bg-white dark:bg-gray-900 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-sm rounded-2xl overflow-hidden">
-      <header className="px-5 pt-4 pb-1 flex items-center justify-between">
-        <h3 className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-100">Log a moment</h3>
-        <span className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500">
-          {todaysEntries.length === 0
-            ? 'Where are you right now?'
-            : `${todaysEntries.length} today`}
-        </span>
-      </header>
-
-      <div className="px-4 py-3 space-y-3">
-        {/* Three zone cards. Cues are visible at pick time, not after — the
-            hard part is recognising the state, not tapping the button. */}
-        <div className="space-y-1.5">
-          {ZONE_OPTIONS.map((opt) => {
-            const active = pendingZone === opt.value;
-            return (
-              <button
-                key={opt.value}
-                onClick={() => {
-                  setPendingZone(active ? null : opt.value);
-                  setJustLogged(null);
-                }}
-                className={`w-full text-left px-3 py-2.5 rounded-xl border-2 transition-all ${
-                  active
-                    ? `${opt.bg} ${opt.text} border-transparent ring-2 ${opt.ring}`
-                    : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
-                }`}
-              >
-                <div className="flex items-baseline gap-2">
-                  <span className="text-base leading-none">{opt.emoji}</span>
-                  <span
-                    className={`text-sm font-semibold ${
-                      active ? '' : 'text-gray-900 dark:text-gray-100'
-                    }`}
-                  >
-                    {opt.label}
-                  </span>
-                  <span
-                    className={`text-xs uppercase tracking-wider font-bold ${
-                      active ? 'opacity-70' : 'text-gray-400 dark:text-gray-500'
-                    }`}
-                  >
-                    {opt.tagline}
-                  </span>
-                </div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {opt.cues.map((c) => (
-                    <span
-                      key={c}
-                      className={`px-1.5 py-0.5 rounded text-xs leading-tight ${
-                        active
-                          ? `${opt.chipBg} ${opt.text}`
-                          : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
-                      }`}
-                    >
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Reason editor — appears once a zone is picked */}
-        {pendingZone && (
-          <div className="space-y-3">
-            <div>
-              <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
-                Because…
-              </div>
-              <div className="flex items-center gap-1.5">
-                <input
-                  autoFocus
-                  type="text"
-                  value={reasonDraft}
-                  onChange={(e) => setReasonDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      commitReasonDraft();
-                    }
-                  }}
-                  placeholder='e.g. "morning run", "8h sleep", "coffee"'
-                  className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-400"
-                />
-                <button
-                  onClick={commitReasonDraft}
-                  disabled={!reasonDraft.trim()}
-                  className="px-2.5 py-2 text-xs font-semibold text-accent-600 dark:text-accent-400 hover:text-accent-700 dark:hover:text-accent-300 disabled:text-gray-300 dark:text-gray-600"
-                >
-                  Add
-                </button>
-              </div>
-              {reasons.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {reasons.map((r) => (
-                    <button
-                      key={r}
-                      onClick={() => toggleReason(r)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 text-xs tabular-nums text-accent-800 dark:text-accent-200 bg-accent-50 dark:bg-accent-950/40 border border-accent-200 dark:border-accent-800 rounded-full hover:bg-accent-100 dark:hover:bg-accent-800"
-                    >
-                      {r}
-                      <span className="text-accent-400 hover:text-accent-700 dark:hover:text-accent-300">×</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {suggestedReasons.length > 0 && (
-                <div className="mt-2">
-                  <div className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">
-                    Recent
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {suggestedReasons.map((r) => {
-                      const active = reasons.includes(r);
-                      return (
-                        <button
-                          key={r}
-                          onClick={() => toggleReason(r)}
-                          className={`px-2 py-0.5 text-[13px] tabular-nums rounded-full border transition-colors ${
-                            active
-                              ? 'bg-accent-50 dark:bg-accent-950/40 border-accent-300 dark:border-accent-700 text-accent-800 dark:text-accent-200'
-                              : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:border-accent-300 dark:hover:border-accent-700'
-                          }`}
-                        >
-                          {r}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <div className="text-xs uppercase tracking-wider font-bold text-gray-500 dark:text-gray-400 mb-1">
-                Note (optional)
-              </div>
-              <input
-                type="text"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder='One-line context if you want to remember why later'
-                className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-400"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <button
-                onClick={cancel}
-                className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={submit}
-                className="px-3 py-2 text-sm font-semibold text-white bg-accent-600 hover:bg-accent-700 rounded-lg transition-colors"
-              >
-                Log
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Outside the window → offer the way back, right here. Tapping one
-            records it against the entry, so the library slowly learns which
-            of your own moves you actually reach for. */}
-        {justLogged && (() => {
-          const zone = justLogged.zone ?? 'window';
-          const style = zoneStyle(zone);
-          const options = resetsFor(zone);
-          return (
-            <div className={`rounded-xl border px-3 py-2.5 ${style.bg} border-transparent`}>
-              <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                <span className={`text-[13px] font-semibold ${style.text}`}>
-                  {zone === 'hyper' ? 'Bring it down' : 'Bring it up'}
-                </span>
-                <button
-                  onClick={() => setJustLogged(null)}
-                  className="text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                >
-                  Dismiss
-                </button>
-              </div>
-              {options.length === 0 ? (
-                <button
-                  onClick={onOpenRegulate}
-                  className="text-[12px] underline text-gray-700 dark:text-gray-300"
-                >
-                  No resets saved for this yet — add some
-                </button>
-              ) : (
-                <>
-                  <div className="flex flex-wrap gap-1.5">
-                    {options.map((a) => {
-                      const used = usedLabels.includes(a.label);
-                      return (
-                        <button
-                          key={a.id}
-                          onClick={() => {
-                            onUseReset(justLogged.id, a.label);
-                            setUsedLabels((prev) =>
-                              prev.includes(a.label) ? prev : [...prev, a.label]
-                            );
-                          }}
-                          title={a.how}
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[12px] transition-colors ${
-                            used
-                              ? 'bg-white/80 dark:bg-gray-900/70 border-transparent text-gray-400 dark:text-gray-500 line-through'
-                              : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 hover:border-gray-400 dark:hover:border-gray-500'
-                          }`}
-                        >
-                          <span>{a.emoji}</span>
-                          <span className="font-medium">{a.label}</span>
-                          {a.minutes !== undefined && (
-                            <span className="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
-                              {a.minutes}m
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <button
-                    onClick={onOpenRegulate}
-                    className="mt-2 text-xs uppercase tracking-wider font-bold text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                  >
-                    Edit resets →
-                  </button>
-                </>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* Today's compact chip strip. Pre-zone entries carry only the legacy
-            energy or feeling value; effectiveZone() maps them onto the same
-            axis so the day reads consistently. */}
-        {todaysEntries.length > 0 && (
-          <div className="pt-1">
-            <div className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">
-              Today
-            </div>
-            <ul className="space-y-1">
-              {todaysEntries.map((e) => {
-                const s = zoneStyle(effectiveZone(e));
-                return (
-                  <li key={e.id} className="flex items-center gap-2 group">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[13px] ${s.bg} ${s.text}`}
-                      title={s.label}
-                    >
-                      <span>{s.emoji}</span>
-                      <span className="font-semibold">{formatClockTime(e.loggedAt)}</span>
-                      {(e.resetsUsed?.length ?? 0) > 0 && (
-                        <span className="leading-none" title={e.resetsUsed?.join(', ')}>✓</span>
-                      )}
-                    </span>
-                    <span className="flex-1 min-w-0 truncate text-[12px] text-gray-700 dark:text-gray-300">
-                      {e.reasons.length > 0 ? e.reasons.join(' · ') : (e.note || '—')}
-                    </span>
-                    <button
-                      onClick={() => {
-                        if (confirm('Delete this state entry?')) onDelete(e.id);
-                      }}
-                      className="opacity-0 group-hover:opacity-100 text-[14px] leading-none text-gray-300 dark:text-gray-600 hover:text-red-500 dark:text-red-400 transition-opacity"
-                      title="Delete"
-                    >
-                      &times;
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-      </div>
     </section>
   );
 }

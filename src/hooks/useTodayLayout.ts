@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { TodaySectionKey } from '../types';
-import { DEFAULT_TODAY_TUCKED, resolveTodayOrder } from '../types';
+import { DEFAULT_TODAY_TUCKED, TODAY_LAYOUT_VERSION, resolveTodayOrder } from '../types';
 import { getSecretKey, syncLoad, syncSave } from '../services/syncService';
 import { loadState, saveState } from '../utils/storage';
 
@@ -13,8 +13,13 @@ export function useTodayLayout() {
   useEffect(() => {
     const init = async () => {
       const local = loadState();
-      if (local.todayLayout?.order) setOrder(resolveTodayOrder(local.todayLayout.order));
-      if (local.todayLayout?.tucked) setTucked(local.todayLayout.tucked);
+      // A layout saved under an older version predates the current default
+      // arrangement, so it is dropped and the defaults apply.
+      const current = (l?: { version?: number }) => (l?.version ?? 1) >= TODAY_LAYOUT_VERSION;
+      if (current(local.todayLayout)) {
+        if (local.todayLayout?.order) setOrder(resolveTodayOrder(local.todayLayout.order));
+        if (local.todayLayout?.tucked) setTucked(local.todayLayout.tucked);
+      }
       setLoaded(true);
 
       const key = getSecretKey();
@@ -23,8 +28,10 @@ export function useTodayLayout() {
           const cloud = await syncLoad(key);
           // Whole-list last-writer-wins. A union would resurrect a section
           // you deliberately tucked away on another device.
-          if (cloud.todayLayout?.order) setOrder(resolveTodayOrder(cloud.todayLayout.order));
-          if (cloud.todayLayout?.tucked) setTucked(cloud.todayLayout.tucked);
+          if (current(cloud.todayLayout)) {
+            if (cloud.todayLayout?.order) setOrder(resolveTodayOrder(cloud.todayLayout.order));
+            if (cloud.todayLayout?.tucked) setTucked(cloud.todayLayout.tucked);
+          }
         } catch {
           // sync errors handled elsewhere
         }
@@ -36,7 +43,7 @@ export function useTodayLayout() {
   useEffect(() => {
     if (!loaded) return;
     const state = loadState();
-    const updated = { ...state, todayLayout: { order, tucked } };
+    const updated = { ...state, todayLayout: { order, tucked, version: TODAY_LAYOUT_VERSION } };
     saveState(updated);
 
     const key = getSecretKey();

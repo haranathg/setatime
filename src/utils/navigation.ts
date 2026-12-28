@@ -46,7 +46,7 @@ export const SCREENS: Screen[] = [
   { view: 'triage',      label: 'Triage',       desc: 'Sort the Hold, one task at a time',              group: 'Plan', keywords: 'sort clear backlog' },
 
   { view: 'underway',    label: 'Underway',     desc: 'One task, one focus session',                    group: 'Focus & calm', keywords: 'focus timer start stuck body double sail' },
-  { view: 'regulate',    label: 'Regulate',     desc: 'Your ways back when revved up or shut down',     group: 'Focus & calm', keywords: 'window of tolerance reset hyper hypo' },
+  { view: 'regulate',    label: 'Regulate',     desc: 'What works for you: score history, ranked actions, resets', group: 'Focus & calm', keywords: 'window of tolerance reset hyper hypo evidence score insights patterns' },
   { view: 'grounding',   label: 'Breathe',      desc: 'A box-breathing timer',                          group: 'Focus & calm', keywords: 'grounding calm breathing' },
   { view: 'compass',     label: 'Compass',      desc: 'Sort worries into what you can and can\'t control', group: 'Focus & calm', keywords: 'circle of control worry anxiety sort' },
   { view: 'predictions', label: 'Prediction Lab', desc: 'Test what you expect against what happens',    group: 'Focus & calm', keywords: 'lab predict leap fear' },

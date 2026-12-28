@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import type { StateLogEntry, StateFeeling, RegulationZone } from '../types';
+import type { StateLogEntry, StateFeeling, RegulationZone, RegulationAction, RegulationInsights } from '../types';
 import { effectiveZone } from '../types';
 import { getSecretKey, syncLoad, syncSave } from '../services/syncService';
 import { loadState, saveState } from '../utils/storage';
@@ -20,6 +20,9 @@ function localDateKey(iso: string): string {
 
 export function useStateLog() {
   const [entries, setEntries] = useState<StateLogEntry[]>([]);
+  // Things done to feel better, each with the score before and after.
+  const [actions, setActions] = useState<RegulationAction[]>([]);
+  const [insights, setInsights] = useState<RegulationInsights | undefined>(undefined);
   const [loaded, setLoaded] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -27,6 +30,8 @@ export function useStateLog() {
     const init = async () => {
       const local = loadState();
       setEntries(local.stateLog?.entries || []);
+      setActions(local.stateLog?.actions || []);
+      setInsights(local.stateLog?.insights);
       setLoaded(true);
 
       const key = getSecretKey();
@@ -41,6 +46,21 @@ export function useStateLog() {
             }
             setEntries(Array.from(merged.values()));
           }
+          if (cloud.stateLog?.actions) {
+            // Union by id. Where both sides have an action, keep the copy
+            // that has been rated, so a rating made offline isn't lost.
+            const merged = new Map<string, RegulationAction>();
+            for (const a of cloud.stateLog.actions) merged.set(a.id, a);
+            for (const a of local.stateLog?.actions || []) {
+              const other = merged.get(a.id);
+              if (!other || (other.afterScore === undefined && a.afterScore !== undefined)) merged.set(a.id, a);
+            }
+            setActions(Array.from(merged.values()));
+          }
+          const localAt = local.stateLog?.insights?.generatedAt ?? '';
+          if (cloud.stateLog?.insights && cloud.stateLog.insights.generatedAt > localAt) {
+            setInsights(cloud.stateLog.insights);
+          }
         } catch {
           // sync errors handled elsewhere
         }
@@ -52,7 +72,7 @@ export function useStateLog() {
   useEffect(() => {
     if (!loaded) return;
     const state = loadState();
-    const updated = { ...state, stateLog: { entries } };
+    const updated = { ...state, stateLog: { entries, actions, insights } };
     saveState(updated);
 
     const key = getSecretKey();
@@ -66,7 +86,7 @@ export function useStateLog() {
         }
       }, 1500);
     }
-  }, [entries, loaded]);
+  }, [entries, actions, insights, loaded]);
 
   const normalizeReasons = (reasons: string[]) =>
     reasons
@@ -77,11 +97,12 @@ export function useStateLog() {
   // Add an entry on the window-of-tolerance axis. Older entries keep whatever
   // legacy shape they were written with; read paths go through effectiveZone.
   const addEntry = useCallback(
-    (input: { zone: RegulationZone; reasons: string[]; note?: string }): StateLogEntry => {
+    (input: { zone: RegulationZone; score?: number; reasons: string[]; note?: string }): StateLogEntry => {
       const entry: StateLogEntry = {
         id: uuidv4(),
         loggedAt: new Date().toISOString(),
         zone: input.zone,
+        ...(input.score !== undefined ? { score: Math.max(1, Math.min(100, Math.round(input.score))) } : {}),
         reasons: normalizeReasons(input.reasons),
         note: input.note?.trim() || undefined,
       };
@@ -121,6 +142,48 @@ export function useStateLog() {
           : e
       )
     );
+  }, []);
+
+  // Start an action from a check-in. The check-in's score is the "before";
+  // the reset is also noted on the entry so the Regulate screen's usage
+  // counts keep working.
+  const startAction = useCallback((label: string, from: StateLogEntry): RegulationAction | null => {
+    const clean = label.trim().slice(0, 60);
+    if (!clean || from.score === undefined || !from.zone) return null;
+    const action: RegulationAction = {
+      id: uuidv4(),
+      label: clean,
+      startedAt: new Date().toISOString(),
+      beforeScore: from.score,
+      zone: from.zone,
+    };
+    setActions((prev) => [action, ...prev]);
+    setEntries((prev) =>
+      prev.map((e) =>
+        e.id === from.id && !e.resetsUsed?.includes(clean) ? { ...e, resetsUsed: [...(e.resetsUsed ?? []), clean] } : e
+      )
+    );
+    return action;
+  }, []);
+
+  // Rate again after an action. The rating is saved as a check-in of its
+  // own and as the action's "after".
+  const rateAction = useCallback(
+    (id: string, score: number, zone: RegulationZone) => {
+      const clamped = Math.max(1, Math.min(100, Math.round(score)));
+      const at = new Date().toISOString();
+      setActions((prev) => prev.map((a) => (a.id === id ? { ...a, afterScore: clamped, afterAt: at } : a)));
+      setEntries((prev) => [{ id: uuidv4(), loggedAt: at, zone, score: clamped, reasons: [] }, ...prev]);
+    },
+    []
+  );
+
+  const skipAction = useCallback((id: string) => {
+    setActions((prev) => prev.map((a) => (a.id === id ? { ...a, skipped: true } : a)));
+  }, []);
+
+  const deleteAction = useCallback((id: string) => {
+    setActions((prev) => prev.filter((a) => a.id !== id));
   }, []);
 
   const updateEntry = useCallback(
@@ -184,6 +247,13 @@ export function useStateLog() {
     todaysEntries,
     recentReasons,
     resetUsage,
+    actions,
+    insights,
+    setInsights,
+    startAction,
+    rateAction,
+    skipAction,
+    deleteAction,
     loaded,
     addEntry,
     addEntryLegacy,
